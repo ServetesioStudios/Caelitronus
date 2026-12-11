@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://bnk0c8srmgnsl" path="res://Assets/mundo/tailset_entorno.png" id="1_7ovcd"]
 [ext_resource type="Texture2D" uid="uid://b4hdvtffgj3e2" path="res://Assets/mundo/tailset.png" id="1_c8rc3"]
-[ext_resource type="Script" uid="uid://101fqtdih3k4" path="res://Scenes/mundo/zona_eirene.gd" id="1_kx6b5"]
+[ext_resource type="Script" uid="uid://101fqtdih3k4" path="res://Scripts/mundo/zonas/zona_eirene.gd" id="1_kx6b5"]
 [ext_resource type="PackedScene" uid="uid://cu0x086twdawi" path="res://Scenes/mundo/AreaAparicion.tscn" id="2_c8rc3"]
 [ext_resource type="Script" uid="uid://e02oajuxw41y" path="res://Scripts/mundo/configuracion_enemigo.gd" id="3_hmd60"]
 [ext_resource type="Resource" uid="uid://cg2pwu86xrqqy" path="res://Data/enemigos/monaguillo_oscuro.tres" id="5_5ddtq"]
@@ -20,6 +20,7 @@
 [ext_resource type="SpriteFrames" uid="uid://c3gaekhmc3b38" path="res://Assets/animaciones/SpriteFrames/Caelius/pena_sprite_frames.tres" id="15_5uq12"]
 [ext_resource type="SpriteFrames" uid="uid://d1mrw7ktddvkm" path="res://Assets/animaciones/SpriteFrames/Caelius/ego_sprite_frames.tres" id="16_kx6b5"]
 [ext_resource type="PackedScene" uid="uid://deswn7045128b" path="res://Scenes/menus/menu_pausa.tscn" id="17_5uq12"]
+[ext_resource type="FontFile" uid="uid://cpv7bwckc7nqu" path="res://Assets/Fonts/Seagram_tfb.ttf" id="21_f18v7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vunlk"]
 size = Vector2(2112, 32)
@@ -678,6 +679,10 @@ metadata/_custom_type_script = "uid://e02oajuxw41y"
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_l1myo"]
 size = Vector2(48, 48)
 
+[sub_resource type="LabelSettings" id="LabelSettings_sfj4h"]
+font = ExtResource("21_f18v7")
+font_size = 20
+
 [node name="ZonaEirene" type="Node2D" unique_id=1434169328]
 script = ExtResource("1_kx6b5")
 
@@ -781,18 +786,29 @@ visible = false
 [node name="EnemigosGenerados" type="Node2D" parent="." unique_id=239457790]
 position = Vector2(0, 2)
 
-[node name="Generador" type="Node" parent="." unique_id=1124363136 node_paths=PackedStringArray("areas_aparicion", "contenedor_enemigos", "jugador")]
+[node name="Generador" type="Node" parent="." unique_id=1124363136 node_paths=PackedStringArray("areas_aparicion", "contenedor_enemigos", "jugador", "label_objetivo")]
 script = ExtResource("12_jfydq")
 areas_aparicion = NodePath("../AreasAparicion")
 contenedor_enemigos = NodePath("../EnemigosGenerados")
 escena_enemigo_mundo = ExtResource("8_f18v7")
 jugador = NodePath("../miniplayer")
+label_objetivo = NodePath("../CanvasLayer/LabelObjetivo")
 
 [node name="miniplayer" parent="." unique_id=61477703 instance=ExtResource("13_yq3fg")]
 position = Vector2(264, 1320)
 sprites_ira = ExtResource("14_hmd60")
 sprites_pena = ExtResource("15_5uq12")
 sprites_ego = ExtResource("16_kx6b5")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1730829903]
+
+[node name="LabelObjetivo" type="Label" parent="CanvasLayer" unique_id=1444220628]
+offset_left = 1020.0
+offset_top = 26.0
+offset_right = 1258.0
+offset_bottom = 52.0
+text = "OBJETIVO ACTUAL"
+label_settings = SubResource("LabelSettings_sfj4h")
 
 [node name="PausaUI" type="CanvasLayer" parent="." unique_id=1291214921]
 

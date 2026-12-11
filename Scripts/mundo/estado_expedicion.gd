@@ -137,3 +137,17 @@ func cargar_datos_guardado(datos: ExpedicionSaveData) -> bool:
 	jefes_derrotados_por_zona = datos.jefes_derrotados_por_zona.duplicate(true)
 
 	return true
+	
+	
+func cantidad_enemigos(zona_id: String) -> int:
+	return enemigos_por_zona.get(zona_id, []).size()
+
+
+func cantidad_enemigos_derrotados(zona_id: String) -> int:
+	var cantidad: int = 0
+
+	for enemigo in enemigos_por_zona.get(zona_id, []):
+		if enemigo.get("derrotado", false):
+			cantidad += 1
+
+	return cantidad

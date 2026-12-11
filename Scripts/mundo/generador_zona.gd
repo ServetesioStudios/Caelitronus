@@ -7,6 +7,9 @@ extends Node
 @export var jugador: CharacterBody2D
 @export var zona_id: String = "zona_eirene"
 
+@export var label_objetivo: Label
+
+
 var enemigos_generados: Array[Dictionary] = []
 
 var enemigo_interactuando: EnemigoMundo = null
@@ -28,8 +31,8 @@ func _ready() -> void:
 			push_error("Generador: no se pudo restaurar la posición del jugador.")
 
 	# Generar o restaurar enemigos antes de limpiar el encuentro.
-	# Así podemos identificar al enemigo recién derrotado.
 	generar_enemigos()
+	actualizar_objetivo() #Para el labelObjetivo
 
 	# Limpiar los datos temporales del encuentro.
 	GameManager.limpiar_encuentro()
@@ -279,3 +282,22 @@ func _on_enemigo_interaccion_solicitada(
 	)
 
 	SceneManager.change_scene(SceneManager.SceneID.BATALLA)
+
+
+## ----------- CANVAS MUNDO ----------- ##
+
+func actualizar_objetivo() -> void:
+	if label_objetivo == null:
+		return
+
+	var expedicion := GameManager.estado_expedicion
+
+	var total := expedicion.cantidad_enemigos(zona_id)
+	var derrotados := expedicion.cantidad_enemigos_derrotados(zona_id)
+
+	if expedicion.todos_enemigos_derrotados(zona_id):
+		label_objetivo.text = "Encuentra al boss"
+		label_objetivo.label_settings.font_color = Color.RED
+	else:
+		label_objetivo.text = "Enemigos derrotados: %d/%d" % [derrotados, total]
+		label_objetivo.label_settings.font_color = Color.GOLD

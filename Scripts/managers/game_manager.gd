@@ -23,8 +23,6 @@ const MAZOS_INICIALES := {
 	"violeta/cura_violeta_MasCuraConPocaVida": 1, 
 	"rosa/robo_rosa": 1,
 	"mixta/daño_cura_rojo_violeta": 1,
-	
-	
 	},
 	TipoCaelius.PENA: {
 		"generico/golpe_basico": 2, 
@@ -120,7 +118,6 @@ func guardar_partida() -> void:
 
 	if error != OK:
 		push_error("GameManager: fallo al guardar partida (error %s)." % error)
-
 
 
 func cargar_partida() -> bool:
