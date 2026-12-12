@@ -33,6 +33,13 @@ var tween_parpadeo: Tween
 
 func _ready() -> void:
 	_crear_borde_resaltado()
+	mouse_entered.connect(_on_mouse_entered)
+
+
+
+func _on_mouse_entered() -> void:
+	if not disabled:
+		SFXManager.play_hover()
 
 
 func _exit_tree() -> void:

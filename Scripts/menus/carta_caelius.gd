@@ -26,6 +26,9 @@ func _on_mouse_entered() -> void:
 	fondo.texture = FONDO_HOVER
 	sprite.texture = textura_alma
 	nombre.modulate = COLOR_NOMBRE_HOVER
+	
+	if not disabled: 
+		SFXManager.play_hover()
 
 
 func _on_mouse_exited() -> void:

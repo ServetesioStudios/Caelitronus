@@ -4,7 +4,6 @@ extends Control
 
 @onready var btn_continuar = $menubotones/btncontinuar
 @onready var botones = $menubotones.get_children()
-@onready var hover_sound = $HoverSound
 
 var color_normal := Color(0.19, 0.19, 0.19, 1.0)
 var color_hover := Color(1.15, 1.15, 1.05, 1.0)
@@ -35,8 +34,6 @@ func _ready():
 func _on_hover(btn: Button) -> void:
 	animar_color_boton(btn, color_hover)
 
-	if hover_sound:
-		hover_sound.play()
 
 func _on_hover_exit(btn: Button) -> void:
 	animar_color_boton(btn, color_normal)

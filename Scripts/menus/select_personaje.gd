@@ -10,8 +10,6 @@ extends Control
 
 @onready var btn_seleccionar = $VBoxContainer/PanelInferior/BtnSeleccionar
 
-@onready var hover_sound = $HoverSound
-
 var personaje_actual: GameManager.TipoCaelius
 var progreso = ConfigFile.new()
 var statsiniciales: Array = []
@@ -23,18 +21,7 @@ func _ready() -> void:
 	btn_seleccionar.set_block_signals(true)
 	btn_seleccionar.disabled = true
 
-	pj_pena.mouse_entered.connect(_on_hover)
-	pj_ira.mouse_entered.connect(_on_hover)
-	pj_ego.mouse_entered.connect(_on_hover)
-	btn_seleccionar.mouse_entered.connect(_on_hover)
-
 	btn_seleccionar.pressed.connect(_on_btn_seleccionar_pressed)
-
-
-func _on_hover() -> void:
-	if hover_sound.playing:
-		hover_sound.stop()
-	hover_sound.play()
 
 
 func _on_pj_pena_pressed() -> void:

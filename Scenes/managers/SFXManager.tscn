@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://w4y1qyd1frkf"]
+
+[ext_resource type="Script" uid="uid://cggxd5kk1sqq" path="res://Scripts/managers/sfx_manager.gd" id="1_4r73v"]
+[ext_resource type="AudioStream" uid="uid://b42nd1ocqfu1s" path="res://Assets/Sounds/HoverSound.wav" id="2_i63xf"]
+
+[node name="SFXManager" type="Node" unique_id=296791726]
+process_mode = 3
+script = ExtResource("1_4r73v")
+
+[node name="HoverSound" type="AudioStreamPlayer" parent="." unique_id=520895249]
+stream = ExtResource("2_i63xf")
+volume_db = -1.0
+bus = &"SFX"

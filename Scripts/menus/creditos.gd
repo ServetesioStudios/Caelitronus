@@ -1,31 +1,9 @@
 extends Control
 
-@onready var hover_sound = $HoverSound
-
 func _ready():
 	for button in get_tree().get_nodes_in_group("LinkPersonal"):
 		button.pressed.connect(_on_link_pressed.bind(button.get_parent().name))
 
-	# Conectar el hover de los botones de créditos
-	var botones_hover = [
-		$Panel/Atras,
-		$Panel/Links,
-		$Panel/ButtonIzq,
-		$Panel/ButtonDer
-	]
-
-	for boton in botones_hover:
-		boton.mouse_entered.connect(_on_hover.bind(boton))
-		
-
-func _on_hover(boton: BaseButton) -> void:
-	if boton.disabled:
-		return
-
-	if hover_sound.playing:
-		hover_sound.stop()
-
-	hover_sound.play()
 
 func _on_atras_pressed() -> void:
 	queue_free()

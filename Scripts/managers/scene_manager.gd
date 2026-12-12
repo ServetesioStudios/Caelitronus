@@ -22,7 +22,7 @@ const SCENE_PATHS := {
 	SceneID.AJUSTES: "res://Scenes/menus/ajustes.tscn",
 	SceneID.CREDITOS: "res://Scenes/menus/creditos.tscn",
 	SceneID.GLOSARIO: "res://Scenes/menus/glosario.tscn",
-	SceneID.RESULTADO_COMBATE: "res://Scenes/menus/resultado_combate.tscn",
+	SceneID.RESULTADO_COMBATE: "res://Scenes/ui/resultado_combate.tscn",
 	SceneID.ZONA_EIRENE: "res://Scenes/mundo/Zona_Eirene.tscn",
 	SceneID.FIN_ZONA: "res://Scenes/menus/fin_zona.tscn",
 }

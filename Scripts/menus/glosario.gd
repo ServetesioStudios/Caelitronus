@@ -1,6 +1,5 @@
 extends Control
 
-@onready var hover_sound = $HoverSound
 var glosariotexto = ConfigFile.new()
 #var progreso = ConfigFile.new()
 var glosarioid: String = ""
@@ -64,12 +63,6 @@ func _on_atras_pressed() -> void:
 		$Panel/Glosario.text = "Glosario"
 	else:
 		queue_free()
-
-
-func _on_button_mouse_entered() -> void:
-	if hover_sound.playing == true:
-		hover_sound.stop()
-	hover_sound.play()
 
 
 func _on_button_der_pressed() -> void:

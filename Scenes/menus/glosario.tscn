@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://dgaakh8n1o6oe" path="res://Scripts/menus/cardglosarios.gd" id="9_qkkv2"]
 [ext_resource type="Texture2D" uid="uid://bwifvvcioxl2n" path="res://Assets/ChArt/padre espina.png" id="9_ry2mm"]
 [ext_resource type="Texture2D" uid="uid://davjajidu876c" path="res://Assets/ChArt/Obispo Serpico.png" id="10_desce"]
+[ext_resource type="Script" uid="uid://b8yohj6agvbay" path="res://Scripts/menus/boton_ui.gd" id="10_qkkv2"]
 [ext_resource type="Texture2D" uid="uid://b6l0j3s05mhtc" path="res://Assets/ChArt/Eirene Koryphé.png" id="11_24i13"]
 [ext_resource type="Texture2D" uid="uid://n7lptelqr1bv" path="res://Assets/ChArt/Fray Corvus.png" id="12_1byjr"]
 [ext_resource type="Texture2D" uid="uid://12h547fjdvgq" path="res://Assets/ChArt/galaad.png" id="13_l1lhk"]
@@ -25,7 +26,6 @@
 [ext_resource type="Texture2D" uid="uid://b6aa8xpls4foa" path="res://Assets/BttlSprit/alma.png" id="18_03dkl"]
 [ext_resource type="Texture2D" uid="uid://0v8cge6fmk2k" path="res://Assets/Icons/izq.png" id="19_t728v"]
 [ext_resource type="Texture2D" uid="uid://dnlj1wukc7ad3" path="res://Assets/Icons/der.png" id="20_ix07h"]
-[ext_resource type="AudioStream" uid="uid://b42nd1ocqfu1s" path="res://Assets/Sounds/Fantasy_Game_Weapons_Wood Shield_1_Block_Defend_Buckler_Deflect.wav" id="21_1icv2"]
 [ext_resource type="Texture2D" uid="uid://3qefaqpb0i21" path="res://Assets/Images/textur.png" id="21_as8s3"]
 [ext_resource type="Shader" uid="uid://bc6edhg8iskh4" path="res://Assets/shaders/chromatic aberration.gdshader" id="28_qkkv2"]
 
@@ -410,6 +410,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="Papa" type="TextureRect" parent="Panel/General/ScrollContainerPersonajes/Personajes" unique_id=672039380]
 custom_minimum_size = Vector2(240, 360)
@@ -452,6 +453,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="Monja" type="TextureRect" parent="Panel/General/ScrollContainerPersonajes/Personajes" unique_id=480491583]
 custom_minimum_size = Vector2(240, 360)
@@ -494,6 +496,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="Monaquillo" type="TextureRect" parent="Panel/General/ScrollContainerPersonajes/Personajes" unique_id=609028871]
 custom_minimum_size = Vector2(240, 360)
@@ -536,6 +539,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="Espina" type="TextureRect" parent="Panel/General/ScrollContainerPersonajes/Personajes" unique_id=2064031256]
 custom_minimum_size = Vector2(240, 360)
@@ -578,6 +582,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="Serpico" type="TextureRect" parent="Panel/General/ScrollContainerPersonajes/Personajes" unique_id=121317176]
 custom_minimum_size = Vector2(240, 360)
@@ -619,6 +624,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="Eirene" type="TextureRect" parent="Panel/General/ScrollContainerPersonajes/Personajes" unique_id=243522825]
 custom_minimum_size = Vector2(240, 360)
@@ -660,6 +666,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="Corvus" type="TextureRect" parent="Panel/General/ScrollContainerPersonajes/Personajes" unique_id=1044450507]
 custom_minimum_size = Vector2(240, 360)
@@ -702,6 +709,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="Galaad" type="TextureRect" parent="Panel/General/ScrollContainerPersonajes/Personajes" unique_id=1949880523]
 custom_minimum_size = Vector2(240, 360)
@@ -744,6 +752,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="Kapparah" type="TextureRect" parent="Panel/General/ScrollContainerPersonajes/Personajes" unique_id=415041687]
 custom_minimum_size = Vector2(240, 360)
@@ -786,6 +795,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="ScrollContainerMaldiciones" type="ScrollContainer" parent="Panel/General" unique_id=1492655781]
 visible = false
@@ -848,6 +858,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="Reves" type="TextureRect" parent="Panel/General/ScrollContainerMaldiciones/Maldiciones" unique_id=862706161]
 custom_minimum_size = Vector2(240, 360)
@@ -889,6 +900,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="ScrollContainerPoderes" type="ScrollContainer" parent="Panel/General" unique_id=71029639]
 visible = false
@@ -951,6 +963,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="Alma" type="TextureRect" parent="Panel/General/ScrollContainerPoderes/Poderes" unique_id=1511147546]
 custom_minimum_size = Vector2(240, 360)
@@ -994,6 +1007,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="MonjaPoder" type="TextureRect" parent="Panel/General/ScrollContainerPoderes/Poderes" unique_id=87570929]
 custom_minimum_size = Vector2(240, 360)
@@ -1034,6 +1048,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_64hlh")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_f222x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_v8i3o")
+script = ExtResource("10_qkkv2")
 
 [node name="ButtonIzq" type="Button" parent="Panel/General" unique_id=1044702306]
 visible = false
@@ -1046,6 +1061,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_o62w7")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_4n5e1")
 theme_override_styles/hover = SubResource("StyleBoxFlat_vsaac")
+script = ExtResource("10_qkkv2")
 
 [node name="Fondo" type="TextureRect" parent="Panel/General/ButtonIzq" unique_id=1203170887]
 layout_mode = 0
@@ -1080,6 +1096,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_y736b")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_8hu71")
 theme_override_styles/hover = SubResource("StyleBoxFlat_smwnv")
+script = ExtResource("10_qkkv2")
 
 [node name="Fondo" type="TextureRect" parent="Panel/General/ButtonDer" unique_id=1755593070]
 layout_mode = 0
@@ -1111,6 +1128,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_8ny5s")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_vd0mr")
 theme_override_styles/hover = SubResource("StyleBoxFlat_i8uit")
+script = ExtResource("10_qkkv2")
 
 [node name="Fondo" type="TextureRect" parent="Panel/Atras" unique_id=1045631099]
 layout_mode = 1
@@ -1205,6 +1223,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_dg7pb")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_4g640")
 theme_override_styles/hover = SubResource("StyleBoxFlat_onirk")
+script = ExtResource("10_qkkv2")
 
 [node name="Fondo" type="TextureRect" parent="Panel/Detalle/Descripcion" unique_id=1291484811]
 layout_mode = 0
@@ -1237,6 +1256,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_dg7pb")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_4g640")
 theme_override_styles/hover = SubResource("StyleBoxFlat_onirk")
+script = ExtResource("10_qkkv2")
 
 [node name="Fondo" type="TextureRect" parent="Panel/Detalle/Religion" unique_id=1716498783]
 layout_mode = 0
@@ -1269,6 +1289,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_dg7pb")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_4g640")
 theme_override_styles/hover = SubResource("StyleBoxFlat_onirk")
+script = ExtResource("10_qkkv2")
 
 [node name="Fondo" type="TextureRect" parent="Panel/Detalle/Alma" unique_id=286710680]
 layout_mode = 0
@@ -1306,31 +1327,8 @@ texture = ExtResource("21_as8s3")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="HoverSound" type="AudioStreamPlayer" parent="." unique_id=2033335764]
-stream = ExtResource("21_1icv2")
-volume_db = -1.0
-bus = &"SFX"
-
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerPersonajes/Personajes/Caelius/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerPersonajes/Personajes/Papa/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerPersonajes/Personajes/Monja/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerPersonajes/Personajes/Monaquillo/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerPersonajes/Personajes/Espina/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerPersonajes/Personajes/Serpico/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerPersonajes/Personajes/Eirene/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerPersonajes/Personajes/Corvus/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerPersonajes/Personajes/Galaad/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerPersonajes/Personajes/Kapparah/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerMaldiciones/Maldiciones/Devotio/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerMaldiciones/Maldiciones/Reves/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerPoderes/Poderes/Trono/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerPoderes/Poderes/Alma/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ScrollContainerPoderes/Poderes/MonjaPoder/Button" to="." method="_on_button_mouse_entered"]
-[connection signal="mouse_entered" from="Panel/General/ButtonIzq" to="." method="_on_button_mouse_entered"]
 [connection signal="pressed" from="Panel/General/ButtonIzq" to="." method="_on_button_izq_pressed"]
-[connection signal="mouse_entered" from="Panel/General/ButtonDer" to="." method="_on_button_mouse_entered"]
 [connection signal="pressed" from="Panel/General/ButtonDer" to="." method="_on_button_der_pressed"]
-[connection signal="mouse_entered" from="Panel/Atras" to="." method="_on_button_mouse_entered"]
 [connection signal="pressed" from="Panel/Atras" to="." method="_on_atras_pressed"]
 [connection signal="mouse_entered" from="Panel/Detalle/Descripcion" to="." method="_on_button_mouse_entered"]
 [connection signal="pressed" from="Panel/Detalle/Descripcion" to="." method="_on_descripcion_pressed"]

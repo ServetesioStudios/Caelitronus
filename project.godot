@@ -14,7 +14,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Caleitronus"
+config/name="Caelitronus"
 run/main_scene="uid://tw8spa7qddqp"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="uid://bagh0kr0djlw6"
@@ -25,6 +25,7 @@ AudioSettings="*res://Scripts/managers/audio_settings.gd"
 MusicManager="*res://Scenes/managers/MusicManager.tscn"
 SceneManager="*res://Scripts/managers/scene_manager.gd"
 GameManager="*res://Scripts/managers/game_manager.gd"
+SFXManager="*uid://w4y1qyd1frkf"
 
 [display]
 
