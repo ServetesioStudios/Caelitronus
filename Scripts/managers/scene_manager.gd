@@ -9,7 +9,7 @@ enum SceneID {
 	AJUSTES,
 	CREDITOS,
 	GLOSARIO,
-	FIN_PARTIDA,
+	RESULTADO_COMBATE,
 	ZONA_EIRENE,
 	FIN_ZONA,
 }
@@ -22,7 +22,7 @@ const SCENE_PATHS := {
 	SceneID.AJUSTES: "res://Scenes/menus/ajustes.tscn",
 	SceneID.CREDITOS: "res://Scenes/menus/creditos.tscn",
 	SceneID.GLOSARIO: "res://Scenes/menus/glosario.tscn",
-	SceneID.FIN_PARTIDA: "res://Scenes/menus/fin_partida.tscn",
+	SceneID.RESULTADO_COMBATE: "res://Scenes/menus/resultado_combate.tscn",
 	SceneID.ZONA_EIRENE: "res://Scenes/mundo/Zona_Eirene.tscn",
 	SceneID.FIN_ZONA: "res://Scenes/menus/fin_zona.tscn",
 }

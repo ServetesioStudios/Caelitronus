@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://bwvo001txkcjj" path="res://Assets/BttlSprit/fauseira.png" id="13_4g1o4"]
 [ext_resource type="Texture2D" uid="uid://bbt1gp4x270ck" path="res://Assets/BttlSprit/fauseego.png" id="15_y4dbp"]
 [ext_resource type="Shader" uid="uid://bc6edhg8iskh4" path="res://Assets/shaders/chromatic aberration.gdshader" id="15_yu7nv"]
+[ext_resource type="Script" uid="uid://b8yohj6agvbay" path="res://Scripts/menus/btn_volver.gd" id="16_y4dbp"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_42c30"]
 atlas = ExtResource("3_onv3m")
@@ -534,6 +535,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_x6bg5")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_tjg0h")
 theme_override_styles/hover = SubResource("StyleBoxFlat_tun08")
+script = ExtResource("16_y4dbp")
 
 [node name="Fondo" type="TextureRect" parent="VBoxContainer/PanelInferior/BtnSeleccionar" unique_id=803195658]
 layout_mode = 1
@@ -542,7 +544,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
+mouse_filter = 2
 texture = ExtResource("3_26w3f")
 expand_mode = 2
 

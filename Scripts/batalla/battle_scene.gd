@@ -689,7 +689,7 @@ func _on_combate_terminado(victoria: bool) -> void:
 
 	# Mostrar la interfaz de resultados.
 	var pantalla_resultado = SceneManager.add_overlay(
-		SceneManager.SceneID.FIN_PARTIDA,
+		SceneManager.SceneID.RESULTADO_COMBATE,
 		$CanvasLayer
 	)
 

@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://cjj1wpfo0fnm3"]
 
-[ext_resource type="Script" uid="uid://fvtm8al66uwf" path="res://Scripts/menus/fin_partida.gd" id="1_m8okb"]
-[ext_resource type="Texture2D" uid="uid://c8m4k5tnnhfda" path="res://Assets/BckGrnd/paperallborder.png" id="2_ax3q7"]
-[ext_resource type="FontFile" uid="uid://cpv7bwckc7nqu" path="res://Assets/Fonts/Seagram_tfb.ttf" id="3_ekfed"]
-[ext_resource type="Texture2D" uid="uid://3qefaqpb0i21" path="res://Assets/Images/textur.png" id="3_xjw8q"]
-[ext_resource type="Script" uid="uid://b8yohj6agvbay" path="res://Scripts/menus/btn_volver.gd" id="4_xjw8q"]
-[ext_resource type="FontFile" uid="uid://dxuqp4jcmwft0" path="res://Assets/Fonts/PirataOne-Regular.ttf" id="5_ebln3"]
-[ext_resource type="AudioStream" uid="uid://b42nd1ocqfu1s" path="res://Assets/Sounds/Fantasy_Game_Weapons_Wood Shield_1_Block_Defend_Buckler_Deflect.wav" id="5_we54q"]
-[ext_resource type="Shader" uid="uid://bc6edhg8iskh4" path="res://Assets/shaders/chromatic aberration.gdshader" id="8_pfgx1"]
+[ext_resource type="Script" uid="uid://fvtm8al66uwf" path="res://Scripts/ui/resultado_combate.gd" id="1_owqg5"]
+[ext_resource type="Texture2D" uid="uid://c8m4k5tnnhfda" path="res://Assets/BckGrnd/paperallborder.png" id="2_fkel0"]
+[ext_resource type="Texture2D" uid="uid://3qefaqpb0i21" path="res://Assets/Images/textur.png" id="3_13els"]
+[ext_resource type="Script" uid="uid://b8yohj6agvbay" path="res://Scripts/menus/btn_volver.gd" id="4_uyb2g"]
+[ext_resource type="FontFile" uid="uid://dxuqp4jcmwft0" path="res://Assets/Fonts/PirataOne-Regular.ttf" id="5_xw5nb"]
+[ext_resource type="AudioStream" uid="uid://b42nd1ocqfu1s" path="res://Assets/Sounds/Fantasy_Game_Weapons_Wood Shield_1_Block_Defend_Buckler_Deflect.wav" id="6_fw3y5"]
+[ext_resource type="FontFile" uid="uid://cpv7bwckc7nqu" path="res://Assets/Fonts/Seagram_tfb.ttf" id="7_omaei"]
+[ext_resource type="Shader" uid="uid://bc6edhg8iskh4" path="res://Assets/shaders/chromatic aberration.gdshader" id="8_t7bed"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jg833"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
@@ -46,11 +46,11 @@ corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
 [sub_resource type="LabelSettings" id="LabelSettings_m8okb"]
-font = ExtResource("3_ekfed")
+font = ExtResource("7_omaei")
 font_size = 50
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lia2m"]
-shader = ExtResource("8_pfgx1")
+shader = ExtResource("8_t7bed")
 shader_parameter/blur_amount = -1.7669999889325
 shader_parameter/mix_amount = 0.0
 shader_parameter/color_over = Color(0.61745477, 0.61745477, 0.6174547, 1)
@@ -58,7 +58,7 @@ shader_parameter/r_displacement = Vector2(-3.475, -1.32)
 shader_parameter/g_displacement = Vector2(0.03, 0.11)
 shader_parameter/b_displacement = Vector2(-3.015, 0.095)
 
-[node name="FinPartida" type="Control" unique_id=130851876]
+[node name="ResultadoCombate" type="Control" unique_id=130851876]
 custom_minimum_size = Vector2(864, 600)
 layout_mode = 3
 anchors_preset = 15
@@ -69,7 +69,7 @@ offset_top = 5.0
 offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_m8okb")
+script = ExtResource("1_owqg5")
 
 [node name="Fondo" type="TextureRect" parent="." unique_id=178778449]
 modulate = Color(0.2533432, 0.2957271, 0.22637159, 1)
@@ -86,7 +86,7 @@ offset_right = 541.0
 offset_bottom = 316.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_ax3q7")
+texture = ExtResource("2_fkel0")
 expand_mode = 1
 
 [node name="fondo2" type="TextureRect" parent="." unique_id=2053365750]
@@ -105,53 +105,9 @@ offset_bottom = 316.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("3_xjw8q")
+texture = ExtResource("3_13els")
 expand_mode = 1
 stretch_mode = 6
-
-[node name="BtnVolver" type="Button" parent="." unique_id=566530496]
-custom_minimum_size = Vector2(165, 70)
-layout_mode = 1
-offset_left = 145.0
-offset_top = 70.0
-offset_right = 310.0
-offset_bottom = 140.0
-focus_mode = 0
-theme_override_styles/normal = SubResource("StyleBoxFlat_jg833")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_nv4yc")
-theme_override_styles/hover = SubResource("StyleBoxFlat_o5kyp")
-script = ExtResource("4_xjw8q")
-
-[node name="Fondo" type="TextureRect" parent="BtnVolver" unique_id=968330878]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("2_ax3q7")
-expand_mode = 1
-
-[node name="texto" type="Label" parent="BtnVolver" unique_id=562959473]
-custom_minimum_size = Vector2(165, 70)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.627451, 0.52156866, 0.105882354, 1)
-theme_override_fonts/font = ExtResource("5_ebln3")
-theme_override_font_sizes/font_size = 45
-text = "Atrás"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="HoverSound" type="AudioStreamPlayer" parent="BtnVolver" unique_id=359171952]
-stream = ExtResource("5_we54q")
-volume_db = -1.0
-bus = &"SFX"
 
 [node name="BtnAccion" type="Button" parent="." unique_id=1092786509]
 custom_minimum_size = Vector2(200, 80)
@@ -171,7 +127,7 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_jg833")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_nv4yc")
 theme_override_styles/hover = SubResource("StyleBoxFlat_o5kyp")
-script = ExtResource("4_xjw8q")
+script = ExtResource("4_uyb2g")
 
 [node name="Fondo" type="TextureRect" parent="BtnAccion" unique_id=2095542359]
 layout_mode = 1
@@ -181,7 +137,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_ax3q7")
+texture = ExtResource("2_fkel0")
 expand_mode = 1
 
 [node name="texto" type="Label" parent="BtnAccion" unique_id=718135859]
@@ -192,14 +148,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.627451, 0.52156866, 0.105882354, 1)
-theme_override_fonts/font = ExtResource("5_ebln3")
+theme_override_fonts/font = ExtResource("5_xw5nb")
 theme_override_font_sizes/font_size = 45
 text = "Continuar"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="HoverSound" type="AudioStreamPlayer" parent="BtnAccion" unique_id=919624320]
-stream = ExtResource("5_we54q")
+stream = ExtResource("6_fw3y5")
 volume_db = -1.0
 bus = &"SFX"
 
@@ -215,7 +171,7 @@ offset_right = 470.0
 offset_bottom = 240.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0.627451, 0.52156866, 0.105882354, 1)
-theme_override_fonts/font = ExtResource("5_ebln3")
+theme_override_fonts/font = ExtResource("5_xw5nb")
 theme_override_font_sizes/font_size = 45
 text = "Label"
 label_settings = SubResource("LabelSettings_m8okb")
@@ -227,5 +183,3 @@ layout_mode = 0
 offset_right = 1277.0
 offset_bottom = 718.0
 mouse_filter = 2
-
-[connection signal="pressed" from="BtnVolver" to="." method="_on_btn_volver_pressed"]
