@@ -43,4 +43,4 @@ func es_costo_valido() -> bool:
 
 		total += cantidad
 
-	return total <= 2
+	return total >= 1 and total <= 2

@@ -98,6 +98,10 @@ func puede_jugar(
 		motivo_no_jugable = "Esta carta no tiene un coste de éter configurado"
 		return false
 
+	if not carta.costo_eter.es_costo_valido():
+		motivo_no_jugable = "La carta tiene un coste de éter inválido"
+		return false
+	
 	if not ether_manager.puede_pagar(carta.costo_eter):
 		motivo_no_jugable = "Éteres insuficientes"
 		return false

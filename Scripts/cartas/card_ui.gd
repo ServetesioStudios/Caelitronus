@@ -8,7 +8,7 @@ extends Control
 signal carta_clickeada(carta: CardData)
 
 var carta: CardData
-var permitir_arrastre: bool = true
+var permitir_arrastre: bool = false
 
 # ============================================================
 # CONFIGURACIÓN VISUAL

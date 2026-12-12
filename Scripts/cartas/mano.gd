@@ -187,6 +187,7 @@ func _es_carta_marcada(card_ui: CardUI) -> bool:
 		and card_ui == carta_ui_marcada
 	)
 
+
 func _esta_animando_robo(card_ui: CardUI) -> bool:
 	if not is_instance_valid(animador_cartas):
 		return false
@@ -298,9 +299,9 @@ func _animar_entrada_carta(card_ui: CardUI) -> void:
 	tween.finished.connect(
 		func():
 			if is_instance_valid(card_ui) and not mano_cerrada:
-				_actualizar_interaccion_cartas()
+				_actualizar_disponibilidad(card_ui)
 				_actualizar_estado_visual_carta(card_ui)
-	)
+				)
 # ============================================================
 # CONSTRUCCIÓN DE LA MANO
 # ============================================================
@@ -348,11 +349,6 @@ func mostrar_mano(cartas: Array[CardData]) -> void:
 			_on_carta_clickeada.bind(card_ui)
 		)
 
-		card_ui.permitir_arrastre = (
-			not robo_bloqueado
-			and modo_actual == ModoInteraccion.NORMAL
-		)
-
 		card_ui.custom_minimum_size = Vector2(
 			ancho_carta,
 			alto_carta
@@ -374,6 +370,7 @@ func mostrar_mano(cartas: Array[CardData]) -> void:
 
 	if not is_visible_in_tree():
 		reconstruyendo_mano = false
+		actualizar_disponibilidad_todas()
 		return
 
 	_distribuir_cartas()
@@ -393,6 +390,7 @@ func mostrar_mano(cartas: Array[CardData]) -> void:
 		card_ui.show()
 
 	reconstruyendo_mano = false
+	actualizar_disponibilidad_todas()
 
 
 func _limpiar_cartas_visuales() -> void:
@@ -481,8 +479,10 @@ func obtener_indice_carta(card_ui: CardUI) -> int:
 		return -1
 
 	return int(card_ui.get_meta("indice_mano", -1))
+
+
 # ============================================================
-# DISPONIBILIDAD Y COLORES
+# DISPONIBILIDAD E INTERACCIÓN
 # ============================================================
 
 func actualizar_disponibilidad_todas() -> void:
@@ -492,28 +492,38 @@ func actualizar_disponibilidad_todas() -> void:
 
 
 func _actualizar_disponibilidad(card_ui: CardUI) -> void:
-	if card_ui.carta == null:
+	if not is_instance_valid(card_ui):
 		return
 
-	# La carta marcada tiene prioridad visual.
+	card_ui.permitir_arrastre = false
+
+	if card_ui.carta == null:
+		card_ui.modulate = COLOR_NO_JUGABLE
+		return
+
 	if _es_carta_marcada(card_ui):
 		card_ui.modulate = COLOR_SELECCION
 		return
 
-	# Durante el descarte, todas son seleccionables.
+	
 	if modo_actual == ModoInteraccion.SELECCIONAR_DESCARTE:
 		card_ui.modulate = Color.WHITE
 		return
 
-	if card_play_validator == null:
-		card_ui.modulate = Color.WHITE
+	if (
+		mano_cerrada
+		or robo_bloqueado
+		or reconstruyendo_mano
+		or _esta_animando_robo(card_ui)
+		or card_play_validator == null
+	):
+		card_ui.modulate = COLOR_NO_JUGABLE
 		return
 
-	if card_play_validator.puede_jugar(card_ui.carta):
-		card_ui.modulate = Color.WHITE
-	else:
-		card_ui.modulate = COLOR_NO_JUGABLE
+	var jugable: bool = card_play_validator.puede_jugar(card_ui.carta)
 
+	card_ui.permitir_arrastre = jugable
+	card_ui.modulate = Color.WHITE if jugable else COLOR_NO_JUGABLE
 
 # ============================================================
 # TOOLTIP
@@ -580,7 +590,6 @@ func iniciar_seleccion_descarte() -> void:
 	btn_confirmar_descarte.disabled = true
 	ui_seleccion_descarte.show()
 
-	_actualizar_interaccion_cartas()
 	actualizar_disponibilidad_todas()
 	_actualizar_estado_visual_todas()
 
@@ -588,6 +597,10 @@ func iniciar_seleccion_descarte() -> void:
 func _on_carta_clickeada(
 	carta: CardData,
 	card_ui: CardUI) -> void:
+		
+	if mano_cerrada or reconstruyendo_mano or robo_bloqueado:
+		return
+	
 	if modo_actual != ModoInteraccion.SELECCIONAR_DESCARTE:
 		return
 
@@ -669,7 +682,6 @@ func _restaurar_modo_normal() -> void:
 		ui_seleccion_descarte.hide()
 		btn_confirmar_descarte.disabled = true
 
-	_actualizar_interaccion_cartas()
 	actualizar_disponibilidad_todas()
 	_actualizar_estado_visual_todas()
 
@@ -678,24 +690,13 @@ func _notificar_descarte_no_disponible() -> void:
 	seleccion_descarte_resuelta.emit(null)
 
 
-func _actualizar_interaccion_cartas() -> void:
-	for hijo in get_children():
-		if hijo is CardUI:
-			hijo.permitir_arrastre = (
-				not mano_cerrada
-				and not robo_bloqueado
-				and modo_actual == ModoInteraccion.NORMAL
-				and not _esta_animando_robo(hijo)
-			)
-
-
 # ============================================================
 # SINCRONIZACIÓN DEL ROBO
 # ============================================================
 
 func bloquear_robo(bloquear: bool) -> void:
 	robo_bloqueado = bloquear or mano_cerrada
-	_actualizar_interaccion_cartas()
+	actualizar_disponibilidad_todas()
 
 
 func esperar_presentacion_robo() -> void:
@@ -719,8 +720,8 @@ func esperar_presentacion_robo() -> void:
 func finalizar_animaciones_robo() -> void:
 	if is_instance_valid(animador_cartas):
 		animador_cartas.finalizar_animaciones_robo()
-
-	_actualizar_interaccion_cartas()
+	
+	actualizar_disponibilidad_todas()
 
 
 func cerrar_mano() -> void:

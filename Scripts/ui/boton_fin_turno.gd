@@ -83,18 +83,11 @@ func actualizar_resaltado() -> void:
 		_establecer_resaltado(false)
 		return
 
-	if not combat_manager.es_turno_jugador():
+	if not card_play_validator.acciones_disponibles():
 		_establecer_resaltado(false)
 		return
 
-	var sin_cartas: bool = deck_manager.mano.is_empty()
-	var sin_eteres: bool = _sin_eteres_disponibles()
-	var sin_jugadas: bool = false
-
-	if not sin_cartas and not sin_eteres:
-		sin_jugadas = not _hay_cartas_jugables()
-
-	_establecer_resaltado(sin_cartas or sin_eteres or sin_jugadas)
+	_establecer_resaltado(not _hay_cartas_jugables())
 
 
 func _referencias_validas() -> bool:
@@ -104,14 +97,6 @@ func _referencias_validas() -> bool:
 		and is_instance_valid(combat_manager)
 		and card_play_validator != null
 	)
-
-
-func _sin_eteres_disponibles() -> bool:
-	for eter in ether_manager.eteres:
-		if eter != EtherManager.ETER_VACIO:
-			return false
-
-	return true
 
 
 func _hay_cartas_jugables() -> bool:

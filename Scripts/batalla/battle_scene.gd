@@ -152,11 +152,7 @@ func _ready() -> void:
 	)
 
 	combat_manager.turno_jugador_iniciado.connect(
-		mano_ui.actualizar_disponibilidad_todas
-	)
-
-	combat_manager.turno_jugador_iniciado.connect(
-		func(): _actualizar_estado_boton_fin_turno()
+		_actualizar_interfaz_acciones
 	)
 
 	# Eventos del turno enemigo.
@@ -454,7 +450,7 @@ func _solicitar_pago_eter(
 		reservados
 	)
 
-	mano_ui.actualizar_disponibilidad_todas()
+	_actualizar_interfaz_acciones()
 
 
 func _on_seleccion_eter_actualizada(indices: Array[int]) -> void:
@@ -482,10 +478,9 @@ func _cancelar_pago_pendiente() -> void:
 	zona_drop.ocultar_carta_pendiente()
 	ether_ui.cancelar_seleccion()
 
-	if card_play_validator != null:
-		mano_ui.actualizar_disponibilidad_todas()
+	_actualizar_interfaz_acciones()
 
-	_actualizar_estado_boton_fin_turno()
+
 # ============================================================
 # VALIDACIÓN Y EJECUCIÓN DE CARTAS
 # ============================================================
@@ -640,8 +635,8 @@ func _confirmar_jugada(
 	if not carta.animacion.is_empty():
 		player.reproducir_animacion(carta.animacion)
 
-	# Actualizar disponibilidad cuando comience el resolver.
-	mano_ui.call_deferred("actualizar_disponibilidad_todas")
+	# Sincronizar la interfaz antes de resolver los efectos.	
+	_actualizar_interfaz_acciones()
 
 	# Ejecutar todos los efectos antes de liberar la jugada.
 	await card_effect_resolver.ejecutar_carta(
@@ -668,8 +663,7 @@ func _confirmar_jugada(
 		return
 
 	# Restablecer las acciones disponibles.
-	_actualizar_estado_boton_fin_turno()
-	mano_ui.actualizar_disponibilidad_todas()
+	_actualizar_interfaz_acciones()
 
 
 func _on_carta_finalizada(_carta: CardData) -> void:
@@ -820,9 +814,6 @@ func _on_estado_robo_actualizado(robando: bool) -> void:
 
 	_actualizar_estado_boton_fin_turno()
 
-	if not robando and not deck_manager.robo_cancelado:
-		mano_ui.actualizar_disponibilidad_todas()
-
 
 func _actualizar_estado_boton_fin_turno() -> void:
 	if card_play_validator == null:
@@ -831,6 +822,13 @@ func _actualizar_estado_boton_fin_turno() -> void:
 
 	btn_fin_turno.establecer_habilitado(
 		card_play_validator.acciones_disponibles())
+
+
+func _actualizar_interfaz_acciones() -> void:
+	_actualizar_estado_boton_fin_turno()
+
+	if is_instance_valid(mano_ui):
+		mano_ui.actualizar_disponibilidad_todas()
 
 
 # ============================================================
@@ -843,7 +841,7 @@ func _on_fin_turno_presionado() -> void:
 
 	# Bloquear nuevas acciones.
 	finalizando_turno = true
-	btn_fin_turno.establecer_habilitado(false)
+	_actualizar_interfaz_acciones()
 
 	mano_ui.finalizar_animaciones_robo()
 
