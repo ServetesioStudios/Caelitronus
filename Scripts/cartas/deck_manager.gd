@@ -118,7 +118,8 @@ func cancelar_robo() -> void:
 
 func descartar_carta(
 	indice: int,
-	carta: CardData) -> bool:
+	carta: CardData,
+	notificar: bool = true) -> bool:
 
 	if not es_carta_en_indice(indice, carta):
 		push_warning("DeckManager: índice de descarte inválido.")
@@ -129,14 +130,16 @@ func descartar_carta(
 	mano.remove_at(indice)
 	mazo_descarte.append(carta_descartada)
 
-	mano_actualizada.emit(mano)
+	if notificar:
+		mano_actualizada.emit(mano)
 
 	return true
 
 
 func jugar_carta(
 	indice: int,
-	carta: CardData) -> bool:
+	carta: CardData, 
+	notificar: bool = true) -> bool:
 
 	return descartar_carta(indice, carta)
 

@@ -49,7 +49,6 @@ func iniciar_combate(nuevo_perfil: EtherProfileData) -> void:
 	repeticiones_actualizadas.emit(repeticiones_restantes)
 	eteres_actualizados.emit()
 
-
 # ============================================================
 # TURNOS
 # ============================================================
@@ -133,8 +132,8 @@ func repetir_eteres(indices: Array[int]) -> bool:
 	repeticiones_actualizadas.emit(repeticiones_restantes)
 
 	return true
-	
-	
+
+
 # ============================================================
 # VALIDACIÓN DE COSTOS
 # ============================================================
@@ -164,7 +163,14 @@ func puede_pagar(costo: CardCostData) -> bool:
 			cantidad_disponible += 1
 
 	return cantidad_disponible >= costo.generico
-	
+
+# Restaurar los éteres si falla la confirmación de una jugada.
+func restaurar_eteres_sin_notificar(
+	estado_anterior: Array[int]) -> void:
+
+	eteres.assign(estado_anterior)
+
+
 # ============================================================
 # SELECCIÓN Y CONSUMO DE ÉTERES
 # ============================================================
@@ -196,8 +202,9 @@ func obtener_indices_especificos(costo: CardCostData) -> Array[int]:
 
 func pagar_carta(
 	costo: CardCostData,
-	indices_genericos: Array[int]
-) -> bool:
+	indices_genericos: Array[int],
+	notificar: bool = true) -> bool:
+
 	if not puede_pagar(costo):
 		return false
 
@@ -233,7 +240,8 @@ func pagar_carta(
 	for indice in indices_consumir:
 		eteres[indice] = ETER_VACIO
 
-	eteres_actualizados.emit()
+	if notificar:
+		eteres_actualizados.emit()
 
 	return true
 

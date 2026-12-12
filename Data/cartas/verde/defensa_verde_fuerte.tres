@@ -22,5 +22,6 @@ nombre = "Égida del Altísimo"
 descripcion = "Gana 15 de escudo. Reduce en 3 el daño del próximo ataque recibido."
 arte = ExtResource("1_x40xh")
 efectos = Array[ExtResource("2_4u7pi")]([SubResource("Resource_yjyrs")])
+tipo_objetivo = 0
 costo_eter = SubResource("Resource_dh7kc")
 metadata/_custom_type_script = "uid://wr8ukg3kbesn"
