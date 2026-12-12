@@ -658,9 +658,16 @@ func cancelar_seleccion_descarte() -> void:
 
 	seleccion_descarte_realizada = true
 
-	# Restaurar antes de notificar la cancelación.
-	_restaurar_modo_normal()
+	if is_inside_tree():
+		# Restaurar la interfaz antes de notificar la cancelación.
+		_restaurar_modo_normal()
+	else:
+		# La escena está saliendo.
+		# Restablecer el estado sin generar animaciones.
+		modo_actual = ModoInteraccion.NORMAL
+		carta_ui_marcada = null
 
+	# Liberar el efecto que espera una selección.
 	seleccion_descarte_resuelta.emit(null)
 
 

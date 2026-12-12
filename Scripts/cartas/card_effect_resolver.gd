@@ -1,8 +1,6 @@
 class_name CardEffectResolver
 extends Node
 
-signal carta_finalizada(carta: CardData)
-
 var contexto: CardEffectContext
 var ejecutando: bool = false
 
@@ -11,24 +9,32 @@ func configurar(deck_manager: DeckManager) -> void:
 	contexto = CardEffectContext.new(deck_manager)
 
 
+# ============================================================
+# EJECUCIÓN DE CARTAS
+# ============================================================
+
 func ejecutar_carta(
 	carta: CardData,
 	fuente: CombatEntity,
-	objetivo: CombatEntity
-) -> void:
+	objetivo: CombatEntity) -> bool:
 
 	if ejecutando:
 		push_warning("Ya hay una carta ejecutándose.")
-		return
+		return false
 
 	if contexto == null:
 		push_error("CardEffectResolver no tiene contexto configurado.")
-		return
+		return false
+
+	if carta == null:
+		push_error("CardEffectResolver: carta no válida.")
+		return false
 
 	# Preparar una nueva ejecución.
 	contexto.cancelado = false
 	ejecutando = true
 
+	# Ejecutar los efectos respetando el orden de la carta.
 	for efecto: EffectData in carta.efectos:
 		if contexto.cancelado:
 			break
@@ -36,19 +42,25 @@ func ejecutar_carta(
 		if efecto == null:
 			continue
 
-		await efecto.ejecutar(contexto, fuente, objetivo)
-
-		if contexto.cancelado:
+		# Proteger las referencias de las entidades.
+		if (
+			not is_instance_valid(fuente)
+			or not is_instance_valid(objetivo)
+		):
+			contexto.cancelar_ejecucion()
 			break
 
+		await efecto.ejecutar(contexto, fuente, objetivo)
+
+	# Liberar el estado de ejecución.
 	ejecutando = false
 
-	# Una ejecución cancelada no equivale a una carta finalizada.
-	if contexto.cancelado:
-		return
+	return not contexto.cancelado
 
-	carta_finalizada.emit(carta)
 
+# ============================================================
+# CANCELACIÓN
+# ============================================================
 
 func cancelar_ejecucion() -> void:
 	if contexto == null:

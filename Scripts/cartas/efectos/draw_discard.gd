@@ -35,17 +35,25 @@ func ejecutar(
 
 	# Descartar las cartas seleccionadas.
 	for i in range(cantidad_descartar):
+		if contexto.cancelado:
+			return
+
 		var card_ui: CardUI = await contexto.solicitar_descarte()
+
+		if contexto.cancelado:
+			return
 
 		if not is_instance_valid(card_ui):
 			push_warning(
 				"DrawDiscardEffectData: no se pudo seleccionar una carta."
 			)
+			contexto.cancelar_ejecucion()
 			return
 
 		if not contexto.descartar_carta(card_ui):
+			contexto.cancelar_ejecucion()
 			return
 
 	# Robar después de completar el descarte.
-	if cantidad_robar > 0:
+	if cantidad_robar > 0 and not contexto.cancelado:
 		await contexto.robar_cartas(cantidad_robar)

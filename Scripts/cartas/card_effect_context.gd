@@ -65,6 +65,14 @@ func descartar_carta(card_ui: CardUI) -> bool:
 	if cancelado:
 		return false
 
+	if not is_instance_valid(deck_manager):
+		cancelado = true
+		return false
+
+	if deck_manager.robo_cancelado:
+		cancelado = true
+		return false
+
 	if not is_instance_valid(mano_ui):
 		cancelado = true
 		return false
@@ -121,18 +129,44 @@ func solicitar_descarte() -> CardUI:
 		cancelado = true
 		return null
 
+	if not is_instance_valid(deck_manager):
+		cancelado = true
+		return null
+
+	# Esperar a que la mano termine su presentación.
+	await mano_ui.esperar_presentacion_robo()
+
+	# La ejecución pudo cancelarse durante la espera.
+	if cancelado:
+		return null
+
+	if (
+		not is_instance_valid(mano_ui)
+		or not mano_ui.is_inside_tree()
+		or not is_instance_valid(deck_manager)
+		or deck_manager.robo_cancelado
+	):
+		cancelado = true
+		return null
+
 	if deck_manager.mano.is_empty():
 		cancelado = true
 		return null
 
+	# Solicitar la selección interactiva.
 	mano_ui.iniciar_seleccion_descarte()
 
 	var card_ui: CardUI = await mano_ui.seleccion_descarte_resuelta
 
+	# Comprobar si se canceló durante la selección.
 	if cancelado:
 		return null
 
-	if not is_instance_valid(mano_ui):
+	if (
+		not is_instance_valid(mano_ui)
+		or not mano_ui.is_inside_tree()
+		or not is_instance_valid(deck_manager)
+	):
 		cancelado = true
 		return null
 
@@ -149,7 +183,6 @@ func solicitar_descarte() -> CardUI:
 		return null
 
 	return card_ui
-
 
 # ============================================================
 # CANCELACIÓN

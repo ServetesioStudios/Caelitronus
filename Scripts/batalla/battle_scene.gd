@@ -37,6 +37,9 @@ var finalizando_turno: bool = false
 # Bloquear nuevas acciones durante la confirmación y resolución.
 var jugada_en_curso: bool = false
 
+# Impedir nuevas operaciones durante el cierre del combate.
+var cerrando_combate: bool = false
+
 # Carta pendiente de pago con éteres genéricos.
 var carta_pendiente: CardData = null
 var carta_ui_pendiente: CardUI = null
@@ -132,10 +135,6 @@ func _ready() -> void:
 	ether_manager,
 	combat_manager,
 	card_play_validator)
-
-	card_effect_resolver.carta_finalizada.connect(
-		_on_carta_finalizada
-	)
 
 	# Actualización visual por cambios de éteres.
 	ether_manager.eteres_actualizados.connect(
@@ -486,8 +485,12 @@ func _cancelar_pago_pendiente() -> void:
 # ============================================================
 
 # Consultar las operaciones coordinadas por esta escena.
+# Consultar las operaciones coordinadas por esta escena.
 func _motivo_bloqueo_local(
 	permitir_pago_pendiente: bool) -> String:
+
+	if cerrando_combate:
+		return "El combate está finalizando"
 
 	if jugada_en_curso:
 		return "Espera a que termine la jugada actual"
@@ -639,40 +642,39 @@ func _confirmar_jugada(
 	_actualizar_interfaz_acciones()
 
 	# Ejecutar todos los efectos antes de liberar la jugada.
-	await card_effect_resolver.ejecutar_carta(
-		carta,
-		player,
-		objetivo
+	var ejecucion_completada: bool = (
+		await card_effect_resolver.ejecutar_carta(
+			carta,
+			player,
+			objetivo)
 	)
 
 	jugada_en_curso = false
 
-	# Comprobar que la escena siga activa.
-	if not is_inside_tree() or is_queued_for_deletion():
+	# No continuar si el combate o la escena están cerrándose.
+	if (
+		cerrando_combate
+		or not is_inside_tree()
+		or is_queued_for_deletion()
+		or deck_manager.robo_cancelado
+	):
 		return
 
-	# Comprobar el resultado si la ejecución fue cancelada.
-	if card_effect_resolver.contexto.cancelado:
-		if combat_manager.verificar_fin_combate():
-			return
-
-	if deck_manager.robo_cancelado:
+	# Verificar el resultado después de completar o cancelar
+	# la secuencia de efectos.
+	if combat_manager.verificar_fin_combate():
 		return
 
 	if not combat_manager.es_turno_jugador():
 		return
 
+	if not ejecucion_completada:
+		aviso_combate.mostrar(
+			"No se pudo completar el efecto de la carta"
+		)
+
 	# Restablecer las acciones disponibles.
 	_actualizar_interfaz_acciones()
-
-
-func _on_carta_finalizada(_carta: CardData) -> void:
-	if combat_manager.verificar_fin_combate():
-		return
-
-	# Esperar al final del ciclo actual por si el resolver aún está finalizando.
-	call_deferred("_actualizar_estado_boton_fin_turno")
-	mano_ui.actualizar_disponibilidad_todas()
 
 
 func _carta_ui_valida(
@@ -706,20 +708,44 @@ func _on_accion_enemigo_realizada(
 	_descripcion: String) -> void:
 	pass
 
+# Cancelar todas las operaciones pendientes del combate.
+func _cerrar_operaciones_combate(
+	saliendo_escena: bool = false) -> void:
 
-func _on_combate_terminado(victoria: bool) -> void:
-	deck_manager.cancelar_robo()
+	# Evitar ejecutar el cierre más de una vez.
+	if cerrando_combate:
+		return
 
-	btn_fin_turno.establecer_habilitado(false)
-	_cancelar_pago_pendiente()
+	cerrando_combate = true
 
-	card_effect_resolver.cancelar_ejecucion()
+	# Impedir nuevos robos antes de liberar cualquier espera.
+	if is_instance_valid(deck_manager):
+		deck_manager.cancelar_robo()
 
-	mano_ui.cerrar_mano()
+	if not saliendo_escena:
+		btn_fin_turno.establecer_habilitado(false)
+		_cancelar_pago_pendiente()
 
+	# Cancelar los efectos y liberar selecciones pendientes.
+	if is_instance_valid(card_effect_resolver):
+		card_effect_resolver.cancelar_ejecucion()
+
+	# Cerrar la mano mientras la interfaz siga activa.
+	if not saliendo_escena and is_instance_valid(mano_ui):
+		mano_ui.cerrar_mano()
+
+	# Liberar las esperas de animaciones.
 	if is_instance_valid(animador_cartas):
+		animador_cartas.finalizar_animaciones_robo()
 		animador_cartas.cancelar_animaciones_descarte()
 		animador_cartas.cancelar_animaciones_reciclaje()
+
+
+func _on_combate_terminado(victoria: bool) -> void:
+	if cerrando_combate:
+		return
+
+	_cerrar_operaciones_combate()
 
 	# Resolver las consecuencias del combate sobre la partida.
 	var resultado := GameManager.resolver_resultado_combate(
@@ -768,14 +794,7 @@ func _on_resultado_confirmado(
 
 
 func _exit_tree() -> void:
-	if is_instance_valid(deck_manager):
-		deck_manager.cancelar_robo()
-
-	if is_instance_valid(animador_cartas):
-		animador_cartas.cancelar_animaciones_reciclaje()
-
-	if card_effect_resolver != null:
-		card_effect_resolver.cancelar_ejecucion()
+	_cerrar_operaciones_combate(true)
 
 # ============================================================
 # COORDINACIÓN DE ROBO Y RECICLAJE
@@ -809,6 +828,9 @@ func _presentar_reciclaje(cantidad: int) -> void:
 
 
 func _on_estado_robo_actualizado(robando: bool) -> void:
+	if cerrando_combate: 
+		return
+		
 	if is_instance_valid(mano_ui):
 		mano_ui.bloquear_robo(robando)
 
@@ -825,6 +847,9 @@ func _actualizar_estado_boton_fin_turno() -> void:
 
 
 func _actualizar_interfaz_acciones() -> void:
+	if cerrando_combate:
+		return
+	
 	_actualizar_estado_boton_fin_turno()
 
 	if is_instance_valid(mano_ui):
@@ -851,11 +876,16 @@ func _on_fin_turno_presionado() -> void:
 	if is_instance_valid(animador_cartas):
 		await animador_cartas.esperar_descartes()
 
-	# Comprobar que la batalla siga activa.
-	if not is_inside_tree() or is_queued_for_deletion():
-		return
-
+		# Liberar el estado de finalización.
 	finalizando_turno = false
+
+	# Comprobar que el combate siga activo.
+	if (
+		cerrando_combate
+		or not is_inside_tree()
+		or is_queued_for_deletion()
+	):
+		return
 
 	if combat_manager.verificar_fin_combate():
 		return
@@ -911,6 +941,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not OS.is_debug_build():
 		return
 
+			
 	if event.is_action_pressed(
 		"debug_victoria"
 	) and not event.is_echo():
