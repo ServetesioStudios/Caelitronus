@@ -272,28 +272,20 @@ script = ExtResource("1_d5s7p")
 [node name="Panel" type="Panel" parent="." unique_id=530055725]
 custom_minimum_size = Vector2(860, 600)
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -637.0
-offset_top = -353.0
-offset_right = 641.0
-offset_bottom = 353.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="fondo" type="TextureRect" parent="Panel" unique_id=1829740566]
 self_modulate = Color(0.90588236, 0.8039216, 0.5764706, 0.8156863)
 layout_mode = 1
-anchors_preset = -1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -303.0
-offset_top = -270.0
-offset_right = 287.0
-offset_bottom = 263.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("2_6lfa2")
 
@@ -339,10 +331,6 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -3.0
-offset_top = -7.0
-offset_right = -3.0
-offset_bottom = -7.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -1113,38 +1101,41 @@ texture = ExtResource("20_ix07h")
 expand_mode = 1
 
 [node name="Atras" type="Button" parent="Panel" unique_id=525076592]
-custom_minimum_size = Vector2(150, 70)
+custom_minimum_size = Vector2(165, 70)
 layout_mode = 1
-offset_left = 7.0
-offset_top = 3.0
-offset_right = 157.0
-offset_bottom = 73.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 170.0
+offset_bottom = 90.0
 focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_8ny5s")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_vd0mr")
 theme_override_styles/hover = SubResource("StyleBoxFlat_i8uit")
 
 [node name="Fondo" type="TextureRect" parent="Panel/Atras" unique_id=1045631099]
-custom_minimum_size = Vector2(140, 60)
-layout_mode = 0
-offset_left = 5.0
-offset_top = 5.0
-offset_right = 145.0
-offset_bottom = 65.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("4_314hx")
 expand_mode = 1
 
 [node name="texto" type="Label" parent="Panel/Atras" unique_id=1181407760]
-layout_mode = 0
-offset_left = 7.0
-offset_top = 7.0
-offset_right = 143.0
-offset_bottom = 66.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_colors/font_color = Color(0.627451, 0.52156866, 0.105882354, 1)
 theme_override_fonts/font = ExtResource("6_24i13")
 theme_override_font_sizes/font_size = 45
 text = "Atrás"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Detalle" type="Control" parent="Panel" unique_id=42780713]
 visible = false

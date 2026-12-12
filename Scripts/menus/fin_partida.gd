@@ -1,15 +1,15 @@
+
 extends Control
 
-enum TipoFinal {
-	DERROTA,
-	CONTINUARA,
-	VICTORIA
-}
+signal accion_solicitada
+
 
 @onready var label_mensaje: Label = $Mensaje
 @onready var btn_accion: Button = $BtnAccion
+@onready var label_accion: Label = $BtnAccion/texto
 
-var tipo_final: TipoFinal = TipoFinal.DERROTA
+var resultado: GameManager.ResultadoEncuentro = (
+	GameManager.ResultadoEncuentro.DERROTA)
 
 
 func _ready() -> void:
@@ -17,42 +17,43 @@ func _ready() -> void:
 	actualizar_mensaje()
 
 
-func configurar(tipo: TipoFinal) -> void:
-	tipo_final = tipo
+func configurar(nuevo_resultado: GameManager.ResultadoEncuentro) -> void:
+	resultado = nuevo_resultado
 
 	if is_node_ready():
 		actualizar_mensaje()
 
 
 func actualizar_mensaje() -> void:
-	match tipo_final:
-		TipoFinal.DERROTA:
+	match resultado:
+		GameManager.ResultadoEncuentro.DERROTA:
 			label_mensaje.text = "GAME OVER"
-			btn_accion.text = "Volver al menú"
+			label_accion.text = "Volver al menú"
 
-		TipoFinal.CONTINUARA:
+		GameManager.ResultadoEncuentro.FIN_DEMO:
 			label_mensaje.text = "Continuará..."
-			btn_accion.text = "Volver al menú"
+			label_accion.text = "Volver al menú"
 
-		TipoFinal.VICTORIA:
+		GameManager.ResultadoEncuentro.VICTORIA:
 			label_mensaje.text = "¡VICTORIA!"
-			btn_accion.text = "Continuar"
+			label_accion.text = "Continuar"
+	
+	_ajustar_tamano_boton()
 
 
 func _on_btn_accion_pressed() -> void:
-	match tipo_final:
-		TipoFinal.DERROTA, TipoFinal.CONTINUARA:
-			GameManager.borrar_partida()
-			_volver_al_menu_principal()
-
-		TipoFinal.VICTORIA:
-			_continuar_exploracion()
+	btn_accion.disabled = true
+	accion_solicitada.emit()
 
 
-func _volver_al_menu_principal() -> void:
-	GameManager.limpiar_encuentro()
-	SceneManager.change_scene(SceneManager.SceneID.MENU_PRINCIPAL)
+func _ajustar_tamano_boton() -> void:
+	var margen_horizontal: float = 25.0
+	var ancho_minimo: float = 200.0
 
+	var ancho_texto: float = label_accion.get_minimum_size().x
+	var ancho_boton: float = maxf(
+		ancho_minimo,
+		ancho_texto + margen_horizontal * 2)
 
-func _continuar_exploracion() -> void:
-	SceneManager.change_scene(SceneManager.SceneID.ZONA_EIRENE)
+	btn_accion.offset_left = -ancho_boton / 2.0
+	btn_accion.offset_right = ancho_boton / 2.0

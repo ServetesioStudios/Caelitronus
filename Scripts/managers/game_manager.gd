@@ -52,9 +52,15 @@ const MAZOS_INICIALES := {
 enum TipoCaelius { PENA, IRA, EGO }
 enum TipoEncuentro { NORMAL, JEFE }
 
+enum ResultadoEncuentro {
+	VICTORIA, 
+	DERROTA, 
+	FIN_DEMO, 
+	ERROR
+}
+
 
 # DATOS DEL JUGADOR Y EXPEDICIÓN
-
 var player_data: PlayerData
 var estado_expedicion: EstadoExpedicion = EstadoExpedicion.new()
 
@@ -217,8 +223,7 @@ func preparar_encuentro(
 	zona_id: String,
 	enemigo_id: String,
 	posicion_jugador: Vector2,
-	tipo: TipoEncuentro = TipoEncuentro.NORMAL
-) -> void:
+	tipo: TipoEncuentro = TipoEncuentro.NORMAL) -> void:
 	if datos == null:
 		push_error("GameManager: no se puede iniciar un encuentro sin EnemyData.")
 		return
@@ -240,8 +245,91 @@ func limpiar_encuentro() -> void:
 	enemigo_id_encuentro = ""
 	posicion_jugador_encuentro = Vector2.ZERO
 	tipo_encuentro = TipoEncuentro.NORMAL
-	
-	
+
+# RESOLUCIÓN DE ENCUENTROS
+
+func resolver_resultado_combate(
+	victoria: bool,
+	vida_maxima: int) -> ResultadoEncuentro:
+
+	# La derrota finaliza la partida.
+	if not victoria:
+		borrar_partida()
+		return ResultadoEncuentro.DERROTA
+
+	# Validar los datos necesarios para registrar la victoria.
+	if player_data == null or estado_expedicion == null:
+		push_error("GameManager: no existe una partida activa.")
+		return ResultadoEncuentro.ERROR
+
+	if enemy_data_encuentro == null:
+		push_warning("GameManager: victoria sin encuentro registrado.")
+		return ResultadoEncuentro.ERROR
+
+	if zona_id_encuentro.is_empty() or enemigo_id_encuentro.is_empty():
+		push_error("GameManager: faltan datos del encuentro.")
+		return ResultadoEncuentro.ERROR
+
+	# Registrar el resultado según el tipo de encuentro.
+	var resultado: ResultadoEncuentro
+
+	match tipo_encuentro:
+		TipoEncuentro.NORMAL:
+			var registrado := estado_expedicion.marcar_enemigo_derrotado(
+				zona_id_encuentro,
+				enemigo_id_encuentro
+			)
+
+			if not registrado:
+				push_error("GameManager: no se pudo registrar al enemigo derrotado.")
+				return ResultadoEncuentro.ERROR
+
+			resultado = ResultadoEncuentro.VICTORIA
+
+		TipoEncuentro.JEFE:
+			estado_expedicion.marcar_jefe_derrotado(
+				zona_id_encuentro,
+				enemigo_id_encuentro
+			)
+
+			resultado = ResultadoEncuentro.FIN_DEMO
+
+		_:
+			push_error("GameManager: tipo de encuentro desconocido.")
+			return ResultadoEncuentro.ERROR
+
+	# Restaurar la vida persistente del jugador.
+	player_data.hp_actual = vida_maxima
+
+	# Guardar el progreso de la partida y la expedición.
+	guardar_partida()
+
+	if not guardar_expedicion():
+		push_error("GameManager: no se pudo guardar la expedición después de la victoria.")
+
+	return resultado
+
+
+func confirmar_resultado_encuentro(
+	resultado: ResultadoEncuentro) -> void:
+
+	match resultado:
+		ResultadoEncuentro.VICTORIA:
+			# Conservar los datos del encuentro hasta regresar al mapa.
+			pass
+
+		ResultadoEncuentro.DERROTA:
+			# Reintentar el borrado únicamente si quedaron datos.
+			if hay_partida_guardada() or hay_expedicion_guardada() or player_data != null:
+				borrar_partida()
+
+			limpiar_encuentro()
+
+		ResultadoEncuentro.FIN_DEMO:
+			# Eliminar la partida al confirmar el final de la demo.
+			borrar_partida()
+			limpiar_encuentro()
+
 
 func guardar_expedicion() -> bool:
 	if estado_expedicion == null:

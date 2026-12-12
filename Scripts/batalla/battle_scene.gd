@@ -673,84 +673,56 @@ func _on_combate_terminado(victoria: bool) -> void:
 	card_effect_resolver.cancelar_ejecucion()
 
 	mano_ui.cerrar_mano()
+
 	if is_instance_valid(animador_cartas):
 		animador_cartas.cancelar_animaciones_descarte()
 		animador_cartas.cancelar_animaciones_reciclaje()
 
-	if victoria and GameManager.enemy_data_encuentro != null:
-		var zona_id: String = GameManager.zona_id_encuentro
-		var enemigo_id: String = GameManager.enemigo_id_encuentro
+	# Resolver las consecuencias del combate sobre la partida.
+	var resultado := GameManager.resolver_resultado_combate(
+		victoria,
+		player.max_hp
+	)
 
-		if zona_id.is_empty() or enemigo_id.is_empty():
-			push_error(
-				"Batalla: faltan datos del encuentro."
-			)
-			return
-
-		match GameManager.tipo_encuentro:
-			GameManager.TipoEncuentro.NORMAL:
-				var registrado := (
-					GameManager.estado_expedicion.marcar_enemigo_derrotado(
-						zona_id,
-						enemigo_id
-					)
-				)
-
-				if not registrado:
-					push_error(
-						"Batalla: no se pudo registrar al enemigo derrotado."
-					)
-					return
-
-			GameManager.TipoEncuentro.JEFE:
-				GameManager.estado_expedicion.marcar_jefe_derrotado(
-					zona_id,
-					enemigo_id
-				)
-
-		GameManager.player_data.hp_actual = player.max_hp
-		GameManager.guardar_partida()
-		
-		if not GameManager.guardar_expedicion():
-			push_error("Batalla: no se pudo guardar la expedición después de la victoria.")
-
-		if GameManager.tipo_encuentro == GameManager.TipoEncuentro.JEFE:
-			var pantalla_final = SceneManager.add_overlay(
-				SceneManager.SceneID.FIN_PARTIDA,
-				$CanvasLayer
-			)
-
-			if pantalla_final != null:
-				pantalla_final.configurar(
-					pantalla_final.TipoFinal.CONTINUARA
-				)
-
-			return
-
-		var pantalla_victoria = SceneManager.add_overlay(
-			SceneManager.SceneID.FIN_PARTIDA,
-			$CanvasLayer
-		)
-
-		if pantalla_victoria != null:
-			pantalla_victoria.configurar(
-				pantalla_victoria.TipoFinal.VICTORIA
-			)
-
+	if resultado == GameManager.ResultadoEncuentro.ERROR:
 		return
 
-	if victoria:
-		push_warning(
-			"Batalla: victoria sin encuentro de mundo registrado."
-		)
-		return
-		
-	GameManager.borrar_partida()
-
-	SceneManager.add_overlay(
+	# Mostrar la interfaz de resultados.
+	var pantalla_resultado = SceneManager.add_overlay(
 		SceneManager.SceneID.FIN_PARTIDA,
 		$CanvasLayer
 	)
+
+	if pantalla_resultado == null:
+		return
+
+	pantalla_resultado.configurar(resultado)
+
+	pantalla_resultado.accion_solicitada.connect(
+		_on_resultado_confirmado.bind(resultado),
+		CONNECT_ONE_SHOT
+	)
+
+
+func _on_resultado_confirmado(
+	resultado: GameManager.ResultadoEncuentro) -> void:
+
+	# Resolver las consecuencias pendientes del encuentro.
+	GameManager.confirmar_resultado_encuentro(resultado)
+
+	# Coordinar la transición correspondiente.
+	match resultado:
+		GameManager.ResultadoEncuentro.VICTORIA:
+			SceneManager.change_scene(
+				SceneManager.SceneID.ZONA_EIRENE
+			)
+
+		GameManager.ResultadoEncuentro.DERROTA, \
+		GameManager.ResultadoEncuentro.FIN_DEMO:
+			SceneManager.change_scene(
+				SceneManager.SceneID.MENU_PRINCIPAL
+			)
+
 
 func _exit_tree() -> void:
 	if is_instance_valid(deck_manager):

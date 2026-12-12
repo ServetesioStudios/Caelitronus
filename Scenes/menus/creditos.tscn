@@ -437,11 +437,15 @@ offset_bottom = 715.50006
 mouse_filter = 2
 
 [node name="Creditos" type="Label" parent="Panel" unique_id=1701748587]
-layout_mode = 0
-offset_left = 354.0
-offset_top = 17.5
-offset_right = 682.0
-offset_bottom = 117.5
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -164.0
+offset_top = 20.0
+offset_right = 164.0
+offset_bottom = 120.0
+grow_horizontal = 2
 theme_override_colors/font_color = Color(0.89411765, 0.5019608, 0.16862746, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/line_spacing = 5
@@ -452,16 +456,20 @@ theme_override_constants/outline_size = 5
 theme_override_constants/shadow_outline_size = 6
 theme_override_fonts/font = ExtResource("3_1sxwp")
 theme_override_font_sizes/font_size = 70
-text = "Creditos"
+text = "Créditos"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Caelitronus" type="Label" parent="Panel" unique_id=1521563129]
-layout_mode = 0
-offset_left = 611.0
-offset_top = 85.5
-offset_right = 1062.0
-offset_bottom = 185.5
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -225.5
+offset_top = 120.0
+offset_right = 225.5
+offset_bottom = 220.0
+grow_horizontal = 2
 theme_override_colors/font_color = Color(0.89411765, 0.5019608, 0.16862746, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9843137)
 theme_override_constants/shadow_offset_x = 2
@@ -470,16 +478,20 @@ theme_override_constants/outline_size = 5
 theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = ExtResource("3_1sxwp")
 theme_override_font_sizes/font_size = 46
-text = "Caelitonus: Trono Celestial"
+text = "Caelitronus: Trono Celestial"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Tipo" type="Label" parent="Panel" unique_id=748607408]
-layout_mode = 0
-offset_left = 609.0
-offset_top = 156.5
-offset_right = 1049.0
-offset_bottom = 237.5
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 190.0
+offset_right = 220.0
+offset_bottom = 271.0
+grow_horizontal = 2
 theme_override_colors/font_color = Color(0.89411765, 0.5019608, 0.16862746, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 2
@@ -935,12 +947,12 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_lrn2f")
 theme_override_styles/hover = SubResource("StyleBoxFlat_3ghxt")
 
 [node name="Atras" type="Button" parent="Panel" unique_id=223486848]
-custom_minimum_size = Vector2(150, 70)
-layout_mode = 0
-offset_left = 30.0
-offset_top = 30.0
-offset_right = 180.0
-offset_bottom = 100.0
+custom_minimum_size = Vector2(165, 70)
+layout_mode = 1
+offset_left = 25.0
+offset_top = 25.0
+offset_right = 175.0
+offset_bottom = 95.0
 focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_lrn2f")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_bs8hc")
@@ -948,34 +960,42 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_3ghxt")
 
 [node name="Fondo" type="TextureRect" parent="Panel/Atras" unique_id=832407896]
 custom_minimum_size = Vector2(140, 60)
-layout_mode = 0
-offset_left = 5.0
-offset_top = 5.0
-offset_right = 145.0
-offset_bottom = 65.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
 texture = ExtResource("4_1sxwp")
 expand_mode = 2
 flip_h = true
 
 [node name="texto" type="Label" parent="Panel/Atras" unique_id=1608527386]
-layout_mode = 0
-offset_left = 20.0
-offset_top = 7.0
-offset_right = 126.0
-offset_bottom = 58.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_colors/font_color = Color(0.627451, 0.52156866, 0.105882354, 1)
 theme_override_fonts/font = ExtResource("3_1sxwp")
 theme_override_font_sizes/font_size = 45
 text = "Atrás"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Links" type="Button" parent="Panel" unique_id=794337587]
 custom_minimum_size = Vector2(195, 115)
-layout_mode = 0
-offset_left = 1069.0
-offset_top = 10.0
-offset_right = 1264.0
-offset_bottom = 133.5
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -215.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 143.5
+grow_horizontal = 0
 focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_lrn2f")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_ppa0q")
@@ -983,21 +1003,23 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_3ghxt")
 
 [node name="Fondo" type="TextureRect" parent="Panel/Links" unique_id=1022408092]
 custom_minimum_size = Vector2(186, 105)
-layout_mode = 0
-offset_left = 4.0
-offset_top = 4.5
-offset_right = 190.0
-offset_bottom = 118.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 texture = ExtResource("4_1sxwp")
 expand_mode = 2
 
-[node name="ServetesioStudio" type="Label" parent="Panel/Links" unique_id=1586353316]
+[node name="ServentesioStudio" type="Label" parent="Panel/Links" unique_id=1586353316]
 custom_minimum_size = Vector2(185, 125)
-layout_mode = 0
-offset_left = 5.0
-offset_top = -2.5
-offset_right = 190.0
-offset_bottom = 122.5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_colors/font_color = Color(0.627451, 0.52156866, 0.105882354, 1)
 theme_override_fonts/font = ExtResource("3_1sxwp")
 theme_override_font_sizes/font_size = 40

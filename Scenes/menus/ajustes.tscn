@@ -75,23 +75,37 @@ offset_bottom = 599.0
 
 [node name="Fondo" type="TextureRect" parent="Panel" unique_id=1619228489]
 modulate = Color(0.2533432, 0.2957271, 0.22637159, 1)
-custom_minimum_size = Vector2(864, 600)
-layout_mode = 0
-offset_left = -4.0
-offset_right = 860.0
-offset_bottom = 600.0
+custom_minimum_size = Vector2(865, 600)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -432.0
+offset_top = -300.0
+offset_right = 433.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("2_l0dfj")
 
 [node name="fondo2" type="TextureRect" parent="Panel" unique_id=1382251312]
 modulate = Color(0.26666668, 0.16470589, 0.14117648, 0.6392157)
+custom_minimum_size = Vector2(865, 600)
 layout_mode = 1
-anchors_preset = -1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -2.0
-offset_top = 2.0
-offset_right = -2.0
-offset_bottom = -3.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -432.0
+offset_top = -300.0
+offset_right = 433.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("3_l0dfj")
 expand_mode = 1
@@ -156,12 +170,12 @@ layout_mode = 2
 value = 50.0
 
 [node name="BtnVolver" type="Button" parent="Panel" unique_id=1184885314]
-custom_minimum_size = Vector2(185, 80)
-layout_mode = 0
-offset_left = 30.0
-offset_top = 30.0
-offset_right = 215.0
-offset_bottom = 110.0
+custom_minimum_size = Vector2(165, 70)
+layout_mode = 1
+offset_left = 25.0
+offset_top = 25.0
+offset_right = 190.0
+offset_bottom = 95.0
 focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_jg833")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_nv4yc")
@@ -169,21 +183,23 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_o5kyp")
 script = ExtResource("4_p3tvd")
 
 [node name="Fondo" type="TextureRect" parent="Panel/BtnVolver" unique_id=1330261321]
-custom_minimum_size = Vector2(177, 70)
-layout_mode = 0
-offset_left = 5.0
-offset_top = 5.0
-offset_right = 182.0
-offset_bottom = 75.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("2_l0dfj")
 expand_mode = 2
 
 [node name="texto" type="Label" parent="Panel/BtnVolver" unique_id=347906478]
-layout_mode = 0
-offset_left = 45.0
-offset_top = 12.0
-offset_right = 151.0
-offset_bottom = 63.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_colors/font_color = Color(0.627451, 0.52156866, 0.105882354, 1)
 theme_override_fonts/font = ExtResource("4_ctf5j")
 theme_override_font_sizes/font_size = 45

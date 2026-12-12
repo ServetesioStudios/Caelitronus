@@ -73,46 +73,49 @@ script = ExtResource("1_m8okb")
 
 [node name="Fondo" type="TextureRect" parent="." unique_id=178778449]
 modulate = Color(0.2533432, 0.2957271, 0.22637159, 1)
+custom_minimum_size = Vector2(1082, 632)
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.079
-anchor_top = 0.060000002
-anchor_right = 0.92800003
-anchor_bottom = 0.96400005
-offset_left = 7.958992
-offset_top = 6.34
-offset_right = 4.0880127
-offset_bottom = -4.4040527
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -541.0
+offset_top = -316.0
+offset_right = 541.0
+offset_bottom = 316.0
+grow_horizontal = 2
+grow_vertical = 2
 texture = ExtResource("2_ax3q7")
 expand_mode = 1
 
 [node name="fondo2" type="TextureRect" parent="." unique_id=2053365750]
 modulate = Color(0.26666668, 0.16470589, 0.14117648, 0.6392157)
+custom_minimum_size = Vector2(1082, 632)
 layout_mode = 1
-anchors_preset = -1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 110.0
-offset_top = 49.0
-offset_right = -88.0
-offset_bottom = -29.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -541.0
+offset_top = -316.0
+offset_right = 541.0
+offset_bottom = 316.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("3_xjw8q")
 expand_mode = 1
 stretch_mode = 6
 
 [node name="BtnVolver" type="Button" parent="." unique_id=566530496]
-visible = false
+custom_minimum_size = Vector2(165, 70)
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.010000001
-anchor_top = 0.023000002
-anchor_right = 0.133
-anchor_bottom = 0.12200001
-offset_left = 148.20999
-offset_top = 63.647
-offset_right = 154.51398
-offset_bottom = 67.494995
+offset_left = 145.0
+offset_top = 70.0
+offset_right = 310.0
+offset_bottom = 140.0
 focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_jg833")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_nv4yc")
@@ -120,25 +123,30 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_o5kyp")
 script = ExtResource("4_xjw8q")
 
 [node name="Fondo" type="TextureRect" parent="BtnVolver" unique_id=968330878]
-layout_mode = 0
-offset_left = 5.0
-offset_top = 5.0
-offset_right = 161.72
-offset_bottom = 70.212006
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("2_ax3q7")
 expand_mode = 1
 
 [node name="texto" type="Label" parent="BtnVolver" unique_id=562959473]
-layout_mode = 0
-offset_left = 32.72
-offset_top = 12.212006
-offset_right = 138.72
-offset_bottom = 63.212006
+custom_minimum_size = Vector2(165, 70)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_colors/font_color = Color(0.627451, 0.52156866, 0.105882354, 1)
 theme_override_fonts/font = ExtResource("5_ebln3")
 theme_override_font_sizes/font_size = 45
 text = "Atrás"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="HoverSound" type="AudioStreamPlayer" parent="BtnVolver" unique_id=359171952]
 stream = ExtResource("5_we54q")
@@ -146,16 +154,19 @@ volume_db = -1.0
 bus = &"SFX"
 
 [node name="BtnAccion" type="Button" parent="." unique_id=1092786509]
+custom_minimum_size = Vector2(200, 80)
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.010000001
-anchor_top = 0.023000002
-anchor_right = 0.133
-anchor_bottom = 0.12200001
-offset_left = 557.21
-offset_top = 547.647
-offset_right = 603.893
-offset_bottom = 551.495
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -149.5
+offset_top = -151.0
+offset_right = 150.5
+offset_bottom = -71.0
+grow_horizontal = 2
+grow_vertical = 0
 focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_jg833")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_nv4yc")
@@ -163,25 +174,29 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_o5kyp")
 script = ExtResource("4_xjw8q")
 
 [node name="Fondo" type="TextureRect" parent="BtnAccion" unique_id=2095542359]
-layout_mode = 0
-offset_left = 5.0
-offset_top = 5.0
-offset_right = 199.0
-offset_bottom = 70.212006
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("2_ax3q7")
 expand_mode = 1
 
 [node name="texto" type="Label" parent="BtnAccion" unique_id=718135859]
-layout_mode = 0
-offset_left = 20.00003
-offset_top = 12.212006
-offset_right = 188.00003
-offset_bottom = 63.212006
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_colors/font_color = Color(0.627451, 0.52156866, 0.105882354, 1)
 theme_override_fonts/font = ExtResource("5_ebln3")
 theme_override_font_sizes/font_size = 45
 text = "Continuar"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="HoverSound" type="AudioStreamPlayer" parent="BtnAccion" unique_id=919624320]
 stream = ExtResource("5_we54q")
@@ -189,11 +204,16 @@ volume_db = -1.0
 bus = &"SFX"
 
 [node name="Mensaje" type="Label" parent="." unique_id=1135172066]
-layout_mode = 0
-offset_left = 196.0
-offset_top = 188.0
-offset_right = 1136.0
-offset_bottom = 444.0
+custom_minimum_size = Vector2(920, 100)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -470.0
+offset_top = 140.0
+offset_right = 470.0
+offset_bottom = 240.0
+grow_horizontal = 2
 theme_override_colors/font_color = Color(0.627451, 0.52156866, 0.105882354, 1)
 theme_override_fonts/font = ExtResource("5_ebln3")
 theme_override_font_sizes/font_size = 45

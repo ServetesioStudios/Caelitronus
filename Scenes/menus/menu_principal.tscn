@@ -351,7 +351,7 @@ offset_bottom = 61.0
 theme_override_colors/font_color = Color(0.627451, 0.52156866, 0.105882354, 1)
 theme_override_fonts/font = ExtResource("9_6p3uw")
 theme_override_font_sizes/font_size = 45
-text = "Creditos"
+text = "Créditos"
 horizontal_alignment = 1
 
 [node name="btnsalir" type="Button" parent="menubotones" unique_id=1981537582]
