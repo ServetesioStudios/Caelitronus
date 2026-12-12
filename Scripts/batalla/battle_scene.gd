@@ -123,7 +123,8 @@ func _ready() -> void:
 		ether_manager,
 		combat_manager,
 		player,
-		card_effect_resolver)
+		card_effect_resolver,
+		_motivo_bloqueo_local)
 
 	mano_ui.card_play_validator = card_play_validator
 	btn_fin_turno.configurar(
@@ -300,19 +301,7 @@ func _on_carta_soltada(
 	card_ui: CardUI,
 	posicion_global: Vector2) -> void:
 
-	if jugada_en_curso:
-		return
-	
-	if finalizando_turno:
-		return
-
-	if deck_manager.robando:
-		return
-
-	if card_effect_resolver.ejecutando:
-		return
-
-	if carta_pendiente != null:
+	if not card_play_validator.acciones_disponibles():
 		return
 
 	if not is_instance_valid(card_ui):
@@ -342,6 +331,7 @@ func _on_carta_soltada(
 			carta,
 			posicion_global
 		)
+
 
 # ============================================================
 # RESOLUCIÓN DE OBJETIVOS
@@ -423,31 +413,10 @@ func _entidad_mas_cercana(
 # PAGO DE ÉTERES GENÉRICOS
 # ============================================================
 
-func solicitar_pago_eter(
+func _solicitar_pago_eter(
 	carta: CardData,
 	objetivo: CombatEntity,
 	card_ui: CardUI) -> void:
-
-	if jugada_en_curso or deck_manager.robo_cancelado:
-		return
-		
-	if not combat_manager.es_turno_jugador():
-		return
-
-	if carta_pendiente != null:
-		return
-
-	if not _carta_ui_valida(card_ui, carta):
-		return
-
-	if carta.costo_eter == null:
-		return
-
-	if not ether_manager.puede_pagar(carta.costo_eter):
-		aviso_combate.mostrar(
-			"Éteres insuficientes"
-		)
-		return
 
 	# Obtener los éteres disponibles para el coste genérico,
 	# excluyendo los reservados para costes específicos.
@@ -457,6 +426,10 @@ func solicitar_pago_eter(
 	)
 
 	var cantidad_generica: int = carta.costo_eter.generico
+
+	if disponibles.size() < cantidad_generica:
+		aviso_combate.mostrar("Éteres insuficientes")
+		return
 
 	# Si hay exactamente los éteres necesarios,
 	# confirmar la jugada automáticamente.
@@ -473,8 +446,7 @@ func solicitar_pago_eter(
 
 	var reservados: Array[int] = (
 		ether_manager.obtener_indices_especificos(
-			carta.costo_eter
-		)
+			carta.costo_eter)
 	)
 
 	ether_ui.iniciar_seleccion(
@@ -518,39 +490,44 @@ func _cancelar_pago_pendiente() -> void:
 # VALIDACIÓN Y EJECUCIÓN DE CARTAS
 # ============================================================
 
+# Consultar las operaciones coordinadas por esta escena.
+func _motivo_bloqueo_local(
+	permitir_pago_pendiente: bool) -> String:
+
+	if jugada_en_curso:
+		return "Espera a que termine la jugada actual"
+
+	if finalizando_turno:
+		return "El turno está finalizando"
+
+	if carta_pendiente != null and not permitir_pago_pendiente:
+		return "Termina o cancela el pago actual"
+
+	return ""
+
+
 func intentar_jugar_carta(
 	carta: CardData,
 	objetivo: CombatEntity,
 	card_ui: CardUI) -> void:
 
-	if (
-		jugada_en_curso
-		or deck_manager.robo_cancelado
-		or deck_manager.robando
-		or finalizando_turno
-	):
-		return
-
+	# Validar la copia exacta de la carta.
 	if not _carta_ui_valida(card_ui, carta):
 		return
 
-	if not card_play_validator.puede_jugar(
-		carta,
-		carta_pendiente != null):
+	# Comprobar disponibilidad, recursos y requisitos.
+	if not card_play_validator.puede_jugar(carta):
 		aviso_combate.mostrar(
 			card_play_validator.motivo_no_jugable
 		)
 		return
 
-	if carta.costo_eter == null:
-		push_error(
-			"La carta no tiene costo_eter: " + carta.nombre
-		)
+	if not _objetivo_valido(carta, objetivo):
 		return
 
 	# Solicitar selección de éteres genéricos.
 	if carta.costo_eter.generico > 0:
-		solicitar_pago_eter(carta, objetivo, card_ui)
+		_solicitar_pago_eter(carta, objetivo, card_ui)
 		return
 
 	# Confirmar la jugada con coste específico.
@@ -576,17 +553,6 @@ func _confirmar_jugada(
 		):
 			return
 
-	# Validar el estado del combate.
-	if (
-		finalizando_turno
-		or deck_manager.robando
-		or deck_manager.robo_cancelado
-		or card_effect_resolver.ejecutando
-		or not combat_manager.es_turno_jugador()
-	):
-		_cancelar_pago_pendiente()
-		return
-
 	# Validar la copia exacta de la carta y su objetivo.
 	if not _carta_ui_valida(card_ui, carta):
 		_cancelar_pago_pendiente()
@@ -596,14 +562,9 @@ func _confirmar_jugada(
 		_cancelar_pago_pendiente()
 		return
 
-	# Comprobar que el resolver esté preparado.
-	if card_effect_resolver.contexto == null:
-		push_error("Batalla: resolver de cartas sin contexto.")
-		_cancelar_pago_pendiente()
-		return
-
-	# Validar nuevamente los requisitos y el coste.
-	if not card_play_validator.puede_jugar(carta):
+	# Validar nuevamente los requisitos y el coste,
+	# permitiendo confirmar el pago pendiente.
+	if not card_play_validator.puede_jugar(carta, true):
 		aviso_combate.mostrar(
 			card_play_validator.motivo_no_jugable
 		)
@@ -864,45 +825,28 @@ func _on_estado_robo_actualizado(robando: bool) -> void:
 
 
 func _actualizar_estado_boton_fin_turno() -> void:
-	var bloquear: bool = (
-		deck_manager.robando
-		or deck_manager.robo_cancelado
-		or finalizando_turno
-		or jugada_en_curso
-		or carta_pendiente != null
-		or card_effect_resolver.ejecutando
-		or not combat_manager.es_turno_jugador()
-	)
+	if card_play_validator == null:
+		btn_fin_turno.establecer_habilitado(false)
+		return
 
-	btn_fin_turno.establecer_habilitado(not bloquear)
+	btn_fin_turno.establecer_habilitado(
+		card_play_validator.acciones_disponibles())
+
+
 # ============================================================
 # FINALIZACIÓN DEL TURNO
 # ============================================================
 
 func _on_fin_turno_presionado() -> void:
-	if finalizando_turno  or jugada_en_curso:
-		return
-
-	if deck_manager.robando or deck_manager.robo_cancelado:
-		return
-
-	if not combat_manager.es_turno_jugador():
-		return
-
-	if card_effect_resolver.ejecutando:
-		return
-
-	if carta_pendiente != null:
+	if not card_play_validator.acciones_disponibles():
 		return
 
 	# Bloquear nuevas acciones.
 	finalizando_turno = true
 	btn_fin_turno.establecer_habilitado(false)
 
-	# Finalizar animaciones de robo pendientes.
 	mano_ui.finalizar_animaciones_robo()
 
-	# Animar y descartar las cartas restantes.
 	_descartar_mano_completa()
 
 	# Esperar todos los descartes activos.
@@ -910,7 +854,7 @@ func _on_fin_turno_presionado() -> void:
 		await animador_cartas.esperar_descartes()
 
 	# Comprobar que la batalla siga activa.
-	if not is_inside_tree():
+	if not is_inside_tree() or is_queued_for_deletion():
 		return
 
 	finalizando_turno = false
@@ -921,9 +865,7 @@ func _on_fin_turno_presionado() -> void:
 	if not combat_manager.es_turno_jugador():
 		return
 
-	# Iniciar el turno enemigo.
 	combat_manager.finalizar_turno_jugador()
-
 
 
 func _descartar_mano_completa() -> void:
