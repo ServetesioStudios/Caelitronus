@@ -58,8 +58,10 @@ func _abrir_ajustes() -> void:
 
 
 func _volver_menu_principal() -> void:
-	GameManager.guardar_partida()
-
+	if not GameManager.guardar_partida():
+		push_error("No se pudo guardar la partida.")
+		return
+		
 	if not GameManager.guardar_expedicion():
 		push_error("No se pudo guardar la expedición.")
 		return
@@ -67,5 +69,4 @@ func _volver_menu_principal() -> void:
 	get_tree().paused = false
 
 	SceneManager.change_scene(
-		SceneManager.SceneID.MENU_PRINCIPAL
-	)
+		SceneManager.SceneID.MENU_PRINCIPAL)

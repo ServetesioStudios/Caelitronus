@@ -5,6 +5,7 @@ extends Resource
 @export var nivel: int = 1
 @export var gold: int = 0
 @export var hp_actual: int = -1
+
 @export var deck: Array[CardData] = []
 
 @export var run_id: String = ""

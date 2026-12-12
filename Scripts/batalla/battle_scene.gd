@@ -44,6 +44,11 @@ var objetivo_pendiente: CombatEntity = null
 # ============================================================
 
 func _ready() -> void:
+	if not GameManager.tiene_mazo_valido():
+		btn_fin_turno.disabled = true
+		push_error("Batalla: no existe un mazo persistente válido.")
+		return
+		
 	MusicManager.play_battle()
 
 	# Cargar perfil de éter del Caelius.
@@ -81,14 +86,15 @@ func _ready() -> void:
 
 	# Conectar selección de éteres.
 	ether_ui.seleccion_actualizada.connect(
-		_on_seleccion_eter_actualizada
-	)
+		_on_seleccion_eter_actualizada)
 
 	# Configurar mazo.
 	deck_manager.iniciar_mazo(
-		GameManager.crear_mazo_inicial(player.tipo_caelius)
-	)
+		GameManager.player_data.deck)
 
+	print("Mazo persistente: ", GameManager.player_data.deck.size())
+	print("Mazo de robo: ", deck_manager.mazo_robo.size())
+	
 	ui_mazos.configurar(deck_manager)
 
 	# Configurar animador de cartas.

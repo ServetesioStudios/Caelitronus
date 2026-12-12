@@ -81,5 +81,8 @@ func seleccionar_personaje(tipo: GameManager.TipoCaelius) -> void:
 
 
 func _on_btn_seleccionar_pressed() -> void:
-	GameManager.iniciar_nueva_partida(personaje_actual)
+	if not GameManager.iniciar_nueva_partida(personaje_actual):
+		push_error("No se pudo iniciar la nueva partida.")
+		return
+
 	SceneManager.change_scene(SceneManager.SceneID.ZONA_EIRENE)

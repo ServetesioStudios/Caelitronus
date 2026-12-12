@@ -79,7 +79,6 @@ func _ready() -> void:
 
 
 # ESTADÍSTICAS DEL CAELIUS
-
 func get_stats_for(tipo: TipoCaelius) -> Stats:
 	var path: String = STATS_PATHS.get(tipo, "")
 
@@ -97,33 +96,58 @@ func get_stats_for(tipo: TipoCaelius) -> Stats:
 
 
 # GESTIÓN DE PARTIDAS
+func iniciar_nueva_partida(tipo: TipoCaelius) -> bool:
+	var nueva_partida := PlayerData.new()
 
-func iniciar_nueva_partida(tipo: TipoCaelius) -> void:
-	player_data = PlayerData.new()
-	player_data.run_id = str(ResourceUID.create_id())
-	player_data.tipo_caelius = tipo
-	player_data.nivel = 1
-	player_data.hp_actual = -1
+	nueva_partida.run_id = str(ResourceUID.create_id())
+	nueva_partida.tipo_caelius = tipo
+	nueva_partida.nivel = 1
+	nueva_partida.hp_actual = -1
 
+	# Generar el mazo inicial una sola vez por run.
+	nueva_partida.deck = crear_mazo_inicial(tipo)
+	
+	if not _mazo_valido(nueva_partida.deck):
+		push_error("GameManager: no se pudo generar el mazo inicial.")
+		return false
+
+	# Guardar antes de establecer la nueva partida.
+	if not _guardar_datos_jugador(nueva_partida):
+		return false
+
+	player_data = nueva_partida
 	estado_expedicion = EstadoExpedicion.new()
 
 	limpiar_encuentro()
-	guardar_partida()
+
+	return true
 
 
 func hay_partida_guardada() -> bool:
 	return FileAccess.file_exists(SAVE_PATH)
 
 
-func guardar_partida() -> void:
-	if player_data == null:
-		push_error("GameManager: no hay PlayerData para guardar.")
-		return
+func guardar_partida() -> bool:
+	return _guardar_datos_jugador(player_data)
 
-	var error := ResourceSaver.save(player_data, SAVE_PATH)
+
+func _guardar_datos_jugador(datos: PlayerData) -> bool:
+	if datos == null:
+		push_error("GameManager: no hay PlayerData para guardar.")
+		return false
+
+
+	if not _mazo_valido(datos.deck):
+		push_error("GameManager: no se puede guardar un mazo inválido.")
+		return false
+
+	var error := ResourceSaver.save(datos, SAVE_PATH)
 
 	if error != OK:
 		push_error("GameManager: fallo al guardar partida (error %s)." % error)
+		return false
+
+	return true
 
 
 func cargar_partida() -> bool:
@@ -177,6 +201,10 @@ func cargar_partida() -> bool:
 		push_error("No se pudo reconstruir la expedición.")
 		return false
 
+	if not _mazo_valido(recurso_jugador.deck):
+		push_error("GameManager: el mazo guardado no es válido.")
+		return false
+
 	player_data = recurso_jugador
 	estado_expedicion = expedicion_cargada
 
@@ -203,18 +231,52 @@ func crear_mazo_inicial(tipo: TipoCaelius) -> Array[CardData]:
 	var mazo: Array[CardData] = []
 	var composicion: Dictionary = MAZOS_INICIALES.get(tipo, {})
 
+	if composicion.is_empty():
+		push_error("GameManager: no existe un mazo inicial para el Caelius seleccionado.")
+		return []
+
 	for nombre_carta in composicion.keys():
 		var cantidad: int = composicion[nombre_carta]
-		var carta := load("res://Data/cartas/%s.tres" % nombre_carta) as CardData
+
+		if cantidad < 0:
+			push_error("GameManager: cantidad de cartas inválida.")
+			return []
+
+		if cantidad == 0:
+			continue
+
+		var carta := load(
+			"res://Data/cartas/%s.tres" % nombre_carta
+		) as CardData
 
 		if carta == null:
 			push_error("GameManager: no se pudo cargar la carta %s." % nombre_carta)
-			continue
+			return []
 
 		for i in range(cantidad):
 			mazo.append(carta)
 
 	return mazo
+
+
+# Verificar que el mazo tenga cartas y referencias válidas.
+func _mazo_valido(mazo: Array[CardData]) -> bool:
+	if mazo.is_empty():
+		return false
+
+	for carta in mazo:
+		if carta == null:
+			return false
+
+	return true
+
+
+# Verificar el mazo persistente de la run actual.
+func tiene_mazo_valido() -> bool:
+	if player_data == null:
+		return false
+
+	return _mazo_valido(player_data.deck)
 
 
 # GESTIÓN DE ENCUENTROS
@@ -406,6 +468,9 @@ func hay_partida_guardada_valida() -> bool:
 		return false
 
 	if datos_jugador.run_id.strip_edges().is_empty():
+		return false
+	
+	if not _mazo_valido(datos_jugador.deck):
 		return false
 
 	# Verificar los datos de la expedición.
