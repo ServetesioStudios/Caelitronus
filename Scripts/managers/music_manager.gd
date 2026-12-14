@@ -19,12 +19,6 @@ func play_music(track: AudioStream):
 func stop_music():
 	music.stop()
 
-func pause_music():
-	music.stream_paused = true
-
-func resume_music():
-	music.stream_paused = false
-
 #ATAJOS
 func play_menu():
 	play_music(audio_library.musica_menu)

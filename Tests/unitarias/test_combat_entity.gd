@@ -314,3 +314,12 @@ func test_sacrificio_no_registra_daño_recibido() -> void:
 
 	assert_int(entidad.hp).is_equal(96)
 	assert_bool(entidad.recibio_daño).is_false()
+
+
+func test_bonus_defensa_no_genera_escudo_negativo() -> void:
+	entidad.bloqueo = 10
+	entidad.bonus_defensa = -0.5
+
+	entidad.ganar_bloqueo(20)
+
+	assert_int(entidad.bloqueo).is_equal(10)

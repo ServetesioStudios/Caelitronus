@@ -10,7 +10,5 @@ func aplicar(fuente: CombatEntity, objetivo: CombatEntity) -> void:
 	if not is_instance_valid(fuente):
 		return
 
-	fuente.bloqueo += cantidad
+	fuente.ganar_bloqueo(cantidad)
 	fuente.bonus_escudo_pendiente += bonus_sin_daño
-
-	fuente.actualizar_escudo()

@@ -23,11 +23,11 @@ func _ready():
 	if GameManager.player_data != null:
 		match GameManager.player_data.tipo_caelius:
 				GameManager.TipoCaelius.EGO:
-					$Panel/General/ScrollContainerPersonajes/Personajes/Caelius/TextureRect.texture = load("res://assets/ChArt/caelius de ego.png")
+					$Panel/General/ScrollContainerPersonajes/Personajes/Caelius/TextureRect.texture = load("res://Assets/ChArt/caelius de ego.png")
 				GameManager.TipoCaelius.IRA:
-					$Panel/General/ScrollContainerPersonajes/Personajes/Caelius/TextureRect.texture = load("res://assets/ChArt/caelius de ira.png")
+					$Panel/General/ScrollContainerPersonajes/Personajes/Caelius/TextureRect.texture = load("res://Assets/ChArt/caelius de ira.png")
 				GameManager.TipoCaelius.PENA:
-					$Panel/General/ScrollContainerPersonajes/Personajes/Caelius/TextureRect.texture = load("res://assets/ChArt/caelius de pena.png")
+					$Panel/General/ScrollContainerPersonajes/Personajes/Caelius/TextureRect.texture = load("res://Assets/ChArt/caelius de pena.png")
 	else:
 		ocultar("Caelius")
 		$Panel/General/ScrollContainerMaldiciones/Maldiciones/Reves/TextureRect.modulate = Color()
@@ -161,21 +161,21 @@ func _on_alma_pressed() -> void:
 				$Panel/Detalle/Texto/RichTextLabel.text = glosariotexto.get_value(glosarioid,"almaira")
 			GameManager.TipoCaelius.PENA:
 				$Panel/Detalle/Texto/RichTextLabel.text = glosariotexto.get_value(glosarioid,"almapena")
-		$Panel/Detalle/Imagen/TextureRect.texture = load("res://assets/BttlSprit/fausepena.png")
+		$Panel/Detalle/Imagen/TextureRect.texture = load("res://Assets/BttlSprit/fausepena.png")
 	else:
 		$Panel/Detalle/Texto/RichTextLabel.text = glosariotexto.get_value(glosarioid,"alma")
 	match glosarioid:
 		"Monaquillo":
-			$Panel/Detalle/Imagen/TextureRect.texture = load("res://assets/BttlSprit/almamonaquillos.png")
+			$Panel/Detalle/Imagen/TextureRect.texture = load("res://Assets/BttlSprit/almamonaquillos.png")
 		"Espina":
-			$Panel/Detalle/Imagen/TextureRect.texture = load("res://assets/BttlSprit/Kamathra.png")
+			$Panel/Detalle/Imagen/TextureRect.texture = load("res://Assets/BttlSprit/Kamathra.png")
 		"Serpico":
-			$Panel/Detalle/Imagen/TextureRect.texture = load("res://assets/BttlSprit/vahruksha.png")
+			$Panel/Detalle/Imagen/TextureRect.texture = load("res://Assets/BttlSprit/vahruksha.png")
 		"Eirene":
-			$Panel/Detalle/Imagen/TextureRect.texture = load("res://assets/BttlSprit/Artemisia.png")
+			$Panel/Detalle/Imagen/TextureRect.texture = load("res://Assets/BttlSprit/Artemisia.png")
 		"Corvus":
-			$Panel/Detalle/Imagen/TextureRect.texture = load("res://assets/BttlSprit/Nzolukaya.png")
+			$Panel/Detalle/Imagen/TextureRect.texture = load("res://Assets/BttlSprit/Nzolukaya.png")
 		"Galaad":
-			$Panel/Detalle/Imagen/TextureRect.texture = load("res://assets/BttlSprit/Eliadran.png")
+			$Panel/Detalle/Imagen/TextureRect.texture = load("res://Assets/BttlSprit/Eliadran.png")
 		"Kapparah":
-			$Panel/Detalle/Imagen/TextureRect.texture = load("res://assets/BttlSprit/Tzafiel.png")
+			$Panel/Detalle/Imagen/TextureRect.texture = load("res://Assets/BttlSprit/Tzafiel.png")

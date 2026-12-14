@@ -1,8 +1,6 @@
 class_name AnimadorPersonaje
 extends Node
 
-signal animacion_terminada(nombre: String)
-
 @export var sprite: AnimatedSprite2D
 
 var animacion_idle: String = ""
@@ -77,5 +75,4 @@ func reproducir(nombre: String) -> void:
 	if sprite.animation != nombre:
 		return
 
-	animacion_terminada.emit(nombre)
 	reproducir_idle()

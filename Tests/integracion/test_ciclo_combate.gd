@@ -347,3 +347,44 @@ func test_finalizar_turno_fuera_del_turno_jugador() -> void:
 	assert_array(eventos).is_empty()
 	assert_int(jugador.hp).is_equal(100)
 	assert_int(enemigo.ataques_realizados).is_equal(0)
+
+
+
+func test_defensa_enemiga_con_bonus_defensa() -> void:
+	enemigo.tipo_programado = IntentData.Tipo.DEFENDER
+	enemigo.valor_programado = 10
+	enemigo.bonus_defensa = 1.5
+
+	manager.iniciar_combate(jugador, [enemigo])
+
+	assert_int(enemigo.intencion_actual.valor).is_equal(15)
+
+	manager.finalizar_turno_jugador()
+
+	assert_bool(await _esperar_fin_turno()).is_true()
+
+	assert_int(enemigo.bloqueo).is_equal(15)
+	assert_int(jugador.hp).is_equal(100)
+
+
+func test_defensa_respeta_intencion_anunciada() -> void:
+	enemigo.tipo_programado = IntentData.Tipo.DEFENDER
+	enemigo.valor_programado = 10
+	enemigo.bonus_defensa = 1.5
+
+	manager.iniciar_combate(jugador, [enemigo])
+
+	assert_int(enemigo.intencion_actual.valor).is_equal(15)
+
+	# Simular la expiración de la bonificación
+	# después de generar la intención.
+	enemigo.bonus_defensa = 1.0
+
+	manager.finalizar_turno_jugador()
+
+	assert_bool(await _esperar_fin_turno()).is_true()
+
+	assert_int(enemigo.bloqueo).is_equal(15)
+
+	# La siguiente intención ya no tiene bonificación.
+	assert_int(enemigo.intencion_actual.valor).is_equal(10)

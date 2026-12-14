@@ -601,3 +601,24 @@ func test_omitir_enemigo_que_muere_por_estados() -> void:
 
 	assert_array(resultados).is_empty()
 	assert_bool(manager.es_turno_jugador()).is_true()
+
+
+func test_trono_bonus_defensa_en_escudo_diferido() -> void:
+	_iniciar_combate()
+
+	jugador.bonus_defensa = 1.5
+
+	await _jugar_trono()
+
+	assert_int(jugador.bloqueo).is_equal(12)
+	assert_int(jugador.bonus_escudo_pendiente).is_equal(3)
+
+	# Cambiar el multiplicador antes de recibir
+	# el escudo adicional.
+	jugador.bonus_defensa = 2.0
+
+	await _finalizar_turno()
+
+	# 12 de escudo anterior + 6 de escudo adicional.
+	assert_int(jugador.bloqueo).is_equal(18)
+	assert_int(jugador.bonus_escudo_pendiente).is_equal(0)

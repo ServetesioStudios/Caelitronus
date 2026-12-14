@@ -14,7 +14,6 @@ var esquive_buff_valor: int = 0
 var esquive_buff_turnos: int = 0
 
 var nombre: String
-var stats: Stats
 
 var hp: int
 var max_hp: int
@@ -47,8 +46,7 @@ func _ready() -> void:
 	barra_vida.max_value = max_hp
 	barra_vida.value = hp
 
-func aplicar_stats(s: Stats) -> void:
-	stats = s
+func aplicar_stats(s: Stats) -> void:	
 	max_hp = s.max_hp
 	hp = s.max_hp
 	daño = s.daño
@@ -119,6 +117,16 @@ func sacrificar_vida(cantidad: int) -> void:
 
 func morir() -> void:
 	queue_free()
+
+
+func calcular_bloqueo(cantidad_base: int) -> int:
+	return maxi(int(cantidad_base * bonus_defensa), 0)
+
+
+func ganar_bloqueo(cantidad_base: int) -> void:
+	bloqueo += calcular_bloqueo(cantidad_base)
+	actualizar_escudo()
+
 
 func actualizar_escudo() -> void:
 	if !has_node("Shield"):

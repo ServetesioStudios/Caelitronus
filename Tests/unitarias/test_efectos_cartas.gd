@@ -153,6 +153,40 @@ func test_bloqueo_se_acumula() -> void:
 	assert_int(fuente.bloqueo).is_equal(15)
 
 
+func test_bloqueo_con_bonus_defensa() -> void:
+	var efecto := BlockEffectData.new()
+	efecto.cantidad = 10
+
+	fuente.bonus_defensa = 1.5
+
+	efecto.aplicar(fuente, objetivo)
+
+	assert_int(fuente.bloqueo).is_equal(15)
+
+
+func test_bloqueo_con_penalizacion_defensa() -> void:
+	var efecto := BlockEffectData.new()
+	efecto.cantidad = 10
+
+	fuente.bonus_defensa = 0.5
+
+	efecto.aplicar(fuente, objetivo)
+
+	assert_int(fuente.bloqueo).is_equal(5)
+
+
+func test_bonus_defensa_no_modifica_bloqueo_acumulado() -> void:
+	var efecto := BlockEffectData.new()
+	efecto.cantidad = 10
+
+	fuente.bloqueo = 20
+	fuente.bonus_defensa = 1.5
+
+	efecto.aplicar(fuente, objetivo)
+
+	assert_int(fuente.bloqueo).is_equal(35)
+
+
 # ============================================================
 # BLOQUEO CONDICIONAL
 # ============================================================
@@ -180,6 +214,18 @@ func test_bloqueo_condicional_acumula_bonus() -> void:
 	assert_int(fuente.bloqueo).is_equal(16)
 	assert_int(fuente.bonus_escudo_pendiente).is_equal(6)
 
+
+func test_bloqueo_condicional_con_bonus_defensa() -> void:
+	var efecto := ConditionalBlockEffectData.new()
+	efecto.cantidad = 8
+	efecto.bonus_sin_daño = 3
+
+	fuente.bonus_defensa = 1.5
+
+	efecto.aplicar(fuente, objetivo)
+
+	assert_int(fuente.bloqueo).is_equal(12)
+	assert_int(fuente.bonus_escudo_pendiente).is_equal(3)
 
 # ============================================================
 # CURACIÓN
@@ -414,7 +460,18 @@ func test_reduccion_protege_del_proximo_ataque() -> void:
 
 	assert_int(fuente.hp).is_equal(78)
 
+func test_reduccion_ataque_con_bonus_defensa() -> void:
+	var efecto := NextAttackReductionEffectData.new()
+	efecto.cantidad_escudo = 15
+	efecto.reduccion_ataque = 3
 
+	fuente.bonus_defensa = 1.5
+
+	efecto.aplicar(fuente, objetivo)
+
+	assert_int(fuente.bloqueo).is_equal(22)
+	assert_int(fuente.reduccion_proximo_ataque).is_equal(3)
+	
 # ============================================================
 # SACRIFICIO DE VIDA
 # ============================================================

@@ -234,10 +234,6 @@ func seleccion_completa() -> bool:
 	)
 
 
-func obtener_seleccion() -> Array[int]:
-	return indices_seleccionados.duplicate()
-
-
 # ============================================================
 # ANIMACIONES
 # ============================================================

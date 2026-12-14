@@ -11,9 +11,7 @@ func aplicar(fuente: CombatEntity, objetivo: CombatEntity) -> void:
 		return
 
 	# Otorgar escudo inmediatamente.
-	fuente.bloqueo += cantidad_escudo
+	fuente.ganar_bloqueo(cantidad_escudo)
 
 	# Activar protección para el próximo ataque.
 	fuente.reduccion_proximo_ataque = reduccion_ataque
-
-	fuente.actualizar_escudo()

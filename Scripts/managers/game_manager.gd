@@ -427,36 +427,6 @@ func guardar_expedicion() -> bool:
 	return true
 
 
-func cargar_expedicion() -> bool:
-	if not FileAccess.file_exists(_ruta_guardado_expedicion()):
-		push_warning("No existe una expedición guardada.")
-		return false
-
-	var recurso := ResourceLoader.load(
-		_ruta_guardado_expedicion(),
-		"",
-		ResourceLoader.CACHE_MODE_IGNORE
-	)
-
-	if not recurso is ExpedicionSaveData:
-		push_error("El archivo no contiene datos válidos de expedición.")
-		return false
-
-	if recurso.version != 1:
-		push_error("Versión de guardado de expedición no compatible.")
-		return false
-
-	var expedicion_cargada := EstadoExpedicion.new()
-
-	if not expedicion_cargada.cargar_datos_guardado(recurso):
-		push_error("No se pudo reconstruir la expedición.")
-		return false
-
-	estado_expedicion = expedicion_cargada
-
-	return true
-
-
 func hay_expedicion_guardada() -> bool:
 	return FileAccess.file_exists(_ruta_guardado_expedicion())
 

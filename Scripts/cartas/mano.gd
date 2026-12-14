@@ -11,9 +11,7 @@ enum ModoInteraccion {
 	SELECCIONAR_DESCARTE
 }
 
-signal carta_seleccionada(carta: CardData)
 signal seleccion_descarte_resuelta(card_ui: CardUI)
-signal carta_descarte_marcada(carta: CardData)
 
 
 # ============================================================
@@ -622,8 +620,6 @@ func _on_carta_clickeada(
 
 	actualizar_disponibilidad_todas()
 	_actualizar_estado_visual_todas()
-
-	carta_descarte_marcada.emit(carta)
 
 
 func confirmar_descarte() -> void:

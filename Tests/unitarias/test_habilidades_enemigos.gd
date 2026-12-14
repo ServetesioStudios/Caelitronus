@@ -435,3 +435,28 @@ func test_padre_espina_fase_desesperacion() -> void:
 	enemigo.procesar_estados()
 
 	assert_float(enemigo.bonus_daño).is_equal(1.2)
+
+
+func test_sagrado_bonus_defensa_modifica_escudo() -> void:
+	var enemigo = _crear_sagrado()
+	enemigo.hp = 10
+	enemigo.bloqueo = 0
+
+	enemigo.activar_habilidad()
+
+	enemigo.ganar_bloqueo(10)
+
+	assert_int(enemigo.bloqueo).is_equal(13)
+
+	for i in range(3):
+		enemigo.procesar_estados()
+
+	# La bonificación expiró.
+	assert_float(enemigo.bonus_defensa).is_equal(1.0)
+
+	# El escudo obtenido anteriormente se conserva.
+	assert_int(enemigo.bloqueo).is_equal(13)
+
+	enemigo.ganar_bloqueo(10)
+
+	assert_int(enemigo.bloqueo).is_equal(23)

@@ -311,5 +311,3 @@ destino_descarte = NodePath("../UIMazos/MazoDescarte")
 
 [node name="CardEffectResolver" type="Node" parent="." unique_id=1116298795]
 script = ExtResource("15_f856b")
-
-[connection signal="carta_seleccionada" from="CanvasLayer/Mano" to="." method="_on_mano_carta_seleccionada"]

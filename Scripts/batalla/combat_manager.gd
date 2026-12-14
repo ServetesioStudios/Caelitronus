@@ -33,7 +33,6 @@ func es_turno_jugador() -> bool:
 	)
 
 
-
 func _iniciar_turno_jugador() -> void:
 	if estado == Estado.VICTORIA or estado == Estado.DERROTA:
 		return
@@ -109,6 +108,7 @@ func _ejecutar_turno_enemigo() -> void:
 		_iniciar_turno_jugador()
 
 
+
 func _actualizar_intencion(enemigo: Enemy) -> void:
 	enemigo.decidir_intencion()
 
@@ -126,6 +126,11 @@ func _actualizar_intencion(enemigo: Enemy) -> void:
 		enemigo.intencion_actual.valor = randi_range(
 			daño_minimo,
 			daño_maximo
+		)
+
+	elif enemigo.intencion_actual.tipo == IntentData.Tipo.DEFENDER:
+		enemigo.intencion_actual.valor = enemigo.calcular_bloqueo(
+			enemigo.intencion_actual.valor
 		)
 
 	enemigo.actualizar_intencion_ui()
@@ -219,7 +224,8 @@ func _resolver_escudo_condicional(recibio_daño: bool) -> void:
 
 	if player.bonus_escudo_pendiente > 0:
 		if not recibio_daño:
-			player.bloqueo += player.bonus_escudo_pendiente
-			player.actualizar_escudo()
+			player.ganar_bloqueo(
+				player.bonus_escudo_pendiente
+			)
 
 	player.bonus_escudo_pendiente = 0
