@@ -33,6 +33,7 @@ func es_turno_jugador() -> bool:
 	)
 
 
+
 func _iniciar_turno_jugador() -> void:
 	if estado == Estado.VICTORIA or estado == Estado.DERROTA:
 		return
@@ -42,11 +43,21 @@ func _iniciar_turno_jugador() -> void:
 		return
 
 	estado = Estado.TURNO_JUGADOR
-	player.recibio_ataque = false
+
+	# Conservar el registro de daño del turno anterior.
+	var recibio_daño_turno_anterior: bool = player.recibio_daño
+
+	# Registrar por separado el daño de los estados actuales.
+	player.recibio_daño = false
 	player.procesar_estados()
 
 	if _verificar_fin_combate():
 		return
+
+	# Resolver el escudo después de procesar los estados.
+	_resolver_escudo_condicional(
+		recibio_daño_turno_anterior or player.recibio_daño
+	)
 
 	turno_jugador_iniciado.emit()
 
@@ -95,7 +106,6 @@ func _ejecutar_turno_enemigo() -> void:
 		return
 
 	if not _verificar_fin_combate():
-		_resolver_escudo_condicional()
 		_iniciar_turno_jugador()
 
 
@@ -128,7 +138,6 @@ func _ejecutar_accion_enemigo(enemigo: Enemy) -> void:
 	match enemigo.intencion_actual.tipo:
 		IntentData.Tipo.ATACAR:
 			if is_instance_valid(player) and player.hp > 0:
-				player.recibio_ataque = true
 
 				var daño: int = enemigo.intencion_actual.valor
 				var fue_esquivado: bool = false
@@ -173,34 +182,6 @@ func _ejecutar_accion_enemigo(enemigo: Enemy) -> void:
 	await get_tree().create_timer(0.6).timeout
 
 
-# FUNCIONES ANTERIORES DE CÁLCULO DE DAÑO
-# Se mantienen comentadas como referencia.
-# Aplicaban reducción por defensa y variación aleatoria al ejecutar el ataque.
-
-#func _calcular_daño_predicho(atacante: CombatEntity, defensor: CombatEntity) -> int:
-	#var daño_base = atacante.daño * atacante.bonus_daño
-	#var defensa_base = defensor.defensa * defensor.bonus_defensa
-	#var reduccion = defensa_base / (defensa_base + 10.0)
-	#var daño = daño_base * (1.0 - reduccion)
-	#return max(int(daño), 1)
-	#
-#func _calcular_daño_enemigo(atacante: CombatEntity, defensor: CombatEntity) -> int:
-	#var chance = randi() % 100
-	#if chance < defensor.esquive_efectivo() or defensor.inmune:
-		#return 0
-	#
-	#var daño_base = atacante.daño * atacante.bonus_daño
-	#var defensa_base = defensor.defensa * defensor.bonus_defensa
-	#
-	#var reduccion = defensa_base / (defensa_base + 10.0)
-	#var daño = daño_base * (1.0 - reduccion)
-	#
-	#var variacion = randf_range(0.85, 1.05)
-	#daño *= variacion
-	#return max(int(daño), 1)
-#
-
-
 func verificar_fin_combate() -> bool:
 	return _verificar_fin_combate()
 
@@ -229,7 +210,7 @@ func _verificar_fin_combate() -> bool:
 	return false
 
 
-func _resolver_escudo_condicional() -> void:
+func _resolver_escudo_condicional(recibio_daño: bool) -> void:
 	if not is_instance_valid(player):
 		return
 
@@ -237,9 +218,8 @@ func _resolver_escudo_condicional() -> void:
 		return
 
 	if player.bonus_escudo_pendiente > 0:
-		if not player.recibio_ataque:
+		if not recibio_daño:
 			player.bloqueo += player.bonus_escudo_pendiente
 			player.actualizar_escudo()
 
 	player.bonus_escudo_pendiente = 0
-	player.recibio_ataque = false

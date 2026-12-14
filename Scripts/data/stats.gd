@@ -1,7 +1,6 @@
 class_name Stats
 extends Resource
 
-@export var base_tiempo_ataque := 10.0
 @export var max_hp: int = 100
 @export var daño: int = 6
 @export var defensa: int = 5

@@ -45,7 +45,6 @@ func decidir_intencion() -> void:
 	intencion_actual = nueva_intencion
 	
 func actualizar_intencion_ui() -> void:
-	print("Valor recibido por la UI: ", intencion_actual.valor)
 	match intencion_actual.tipo:
 		IntentData.Tipo.ATACAR:
 			intencion_texto.text = "Ataque * %s" %str(intencion_actual.valor)
@@ -61,7 +60,7 @@ func aplicar_efecto_habilidad_a_objetivo(objetivo: CombatEntity) -> void:
 	pass
 	
 func activar_habilidad() -> void:
-	super()
+	pass
 	
 	
 func obtener_nombre_animacion_intencion() -> String:

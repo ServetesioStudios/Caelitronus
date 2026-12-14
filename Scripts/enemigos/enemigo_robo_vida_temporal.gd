@@ -17,14 +17,7 @@ func decidir_intencion() -> void:
 	else:
 		nueva_intencion.tipo = IntentData.Tipo.ATACAR
 		nueva_intencion.valor = daño
-		#var accion = randi() % 2
-		#match accion:
-			#0:
-				#nueva_intencion.tipo = IntentData.Tipo.ATACAR
-				#nueva_intencion.valor = daño
-			#1:
-				#nueva_intencion.tipo = IntentData.Tipo.DEFENDER
-				#nueva_intencion.valor = 5
+		
 	intencion_actual = nueva_intencion
 
 func activar_habilidad() -> void:

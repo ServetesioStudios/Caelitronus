@@ -141,7 +141,7 @@ func jugar_carta(
 	carta: CardData, 
 	notificar: bool = true) -> bool:
 
-	return descartar_carta(indice, carta)
+	return descartar_carta(indice, carta, notificar)
 
 
 func descartar_mano() -> void:

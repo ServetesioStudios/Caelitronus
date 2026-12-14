@@ -2,7 +2,6 @@ class_name EtherManager
 extends Node
 
 signal eteres_actualizados
-signal repeticiones_actualizadas(restantes: int)
 
 enum ColorEter {
 	ROJO,
@@ -13,13 +12,11 @@ enum ColorEter {
 }
 
 const CANTIDAD_ETERES: int = 5
-const REPETICIONES_POR_COMBATE: int = 2
 const ETER_VACIO: int = -1
 
 var perfil: EtherProfileData = null
 
 var eteres: Array[int] = []
-var repeticiones_restantes: int = 0
 
 var rng := RandomNumberGenerator.new()
 
@@ -44,9 +41,6 @@ func iniciar_combate(nuevo_perfil: EtherProfileData) -> void:
 	perfil = nuevo_perfil
 	eteres.clear()
 
-	repeticiones_restantes = REPETICIONES_POR_COMBATE
-
-	repeticiones_actualizadas.emit(repeticiones_restantes)
 	eteres_actualizados.emit()
 
 # ============================================================
@@ -93,45 +87,6 @@ func _generar_color() -> int:
 
 func _perfil_valido() -> bool:
 	return perfil != null and perfil.es_valido()
-
-
-# ============================================================
-# REPETICIONES
-# ============================================================
-
-func repetir_eteres(indices: Array[int]) -> bool:
-	if not _perfil_valido():
-		return false
-
-	if repeticiones_restantes <= 0:
-		return false
-
-	if indices.is_empty():
-		return false
-
-	if eteres.size() != CANTIDAD_ETERES:
-		return false
-
-	var indices_unicos: Dictionary = {}
-
-	for indice in indices:
-		if indice < 0 or indice >= CANTIDAD_ETERES:
-			return false
-
-		if eteres[indice] == ETER_VACIO:
-			return false
-
-		indices_unicos[indice] = true
-
-	for indice in indices_unicos.keys():
-		eteres[indice] = _generar_color()
-
-	repeticiones_restantes -= 1
-
-	eteres_actualizados.emit()
-	repeticiones_actualizadas.emit(repeticiones_restantes)
-
-	return true
 
 
 # ============================================================

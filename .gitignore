@@ -10,3 +10,9 @@ Thumbs.db
 
 # Documento privado de desarrollo de Uri
 /PROJECT_STATUS.md
+
+# Informes generados por las pruebas
+/TestReports/
+
+# Informes generados por GdUnit4
+/reports/

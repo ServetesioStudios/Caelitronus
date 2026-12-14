@@ -36,7 +36,18 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/resolution_tester/plugin.cfg")
+enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/resolution_tester/plugin.cfg")
+
+[file_customization]
+
+folder_colors={
+"res://Tests/": "gray"
+}
+
+[gdunit4]
+
+settings/test/test_lookup_folder="Test"
+settings/test/test_discovery=true
 
 [input]
 

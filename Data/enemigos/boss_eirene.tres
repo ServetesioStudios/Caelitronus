@@ -7,7 +7,6 @@
 
 [sub_resource type="Resource" id="Resource_e7jni"]
 script = ExtResource("2_e7jni")
-base_tiempo_ataque = 5.0
 max_hp = 120
 "daño" = 20
 defensa = 20

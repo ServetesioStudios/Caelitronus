@@ -27,26 +27,19 @@ var fe: int
 var poder: int
 
 var bloqueo: int = 0
-var recibio_ataque: bool = false
+var recibio_daño: bool = false
 var bonus_escudo_pendiente: int = 0
 var reduccion_proximo_ataque: int = 0
 
 var bonus_daño := 1.0
 var bonus_defensa := 1.0
-var bonus_velocidad := 1.0
 
 var robo_vida := false
 var porcentaje_robo_vida := 0.5
-var doble_golpe := false
 var inmune := false
 
-var base_tiempo_ataque := 0.0
-var habilidad_activa := false
-#var habilidad_timer := 0.0
-var cooldown_habilidad := 0.0
 var habilidad_nombre := ""
 
-var tiempo_ataque := 0.0
 var vida_tween = null
 var color_base: Color = Color(1, 1, 1, 1)
 
@@ -64,51 +57,16 @@ func aplicar_stats(s: Stats) -> void:
 	velocidad = s.velocidad
 	fe = s.fe
 	poder = s.poder
-	base_tiempo_ataque = s.base_tiempo_ataque
-
-func _process(delta):
-	tiempo_ataque -= delta
-	#if cooldown_habilidad > 0:
-		#cooldown_habilidad -= delta
-	#if habilidad_activa:
-		#habilidad_timer -= delta
-		#if habilidad_timer <= 0:
-			#desactivar_habilidad()
-	#if hp > 0 and cooldown_habilidad <= 0:
-		#evaluar_activacion_habilidad()
-
-#func evaluar_activacion_habilidad() -> void:
-	#pass
-
-func activar_habilidad() -> void:
-	habilidad_activa = true
-	
-func desactivar_habilidad() -> void:
-	habilidad_activa = false
-	bonus_daño = 1.0
-	bonus_defensa = 1.0
-	bonus_velocidad = 1.0
-	robo_vida = false
-	doble_golpe = false
-	inmune = false
 
 
 
-func puede_atacar() -> bool:
-	return tiempo_ataque <= 0 and hp > 0
+func recibir_daño(
+	cantidad: int,
+	ignora_bloqueo: bool = false,
+	es_ataque: bool = false) -> void:
 
-
-func reiniciar_tiempo() -> void:
-	tiempo_ataque = base_tiempo_ataque / (float(velocidad) * bonus_velocidad)
-
-
-func recibir_daño(cantidad: int, ignora_bloqueo: bool = false, es_ataque: bool = false) -> void:
 	if hp <= 0 or inmune:
 		return
-
-	# Registrar el daño recibido.
-	if cantidad > 0:
-		recibio_ataque = true
 
 	var daño_restante: int = cantidad
 
@@ -119,8 +77,10 @@ func recibir_daño(cantidad: int, ignora_bloqueo: bool = false, es_ataque: bool 
 			0
 		)
 
-		# La protección se consume después de un ataque.
 		reduccion_proximo_ataque = 0
+
+	if daño_restante > 0:
+		recibio_daño = true
 
 	# BLOQUEO
 	if not ignora_bloqueo and bloqueo > 0:
@@ -141,7 +101,6 @@ func recibir_daño(cantidad: int, ignora_bloqueo: bool = false, es_ataque: bool 
 
 	if hp <= 0:
 		morir()
-
 
 
 func sacrificar_vida(cantidad: int) -> void:

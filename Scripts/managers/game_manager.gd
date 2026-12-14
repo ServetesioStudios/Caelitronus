@@ -95,6 +95,14 @@ func get_stats_for(tipo: TipoCaelius) -> Stats:
 	return recurso.duplicate()
 
 
+# RUTAS DE PERSISTENCIA
+func _ruta_guardado_jugador() -> String:
+	return SAVE_PATH
+
+func _ruta_guardado_expedicion() -> String:
+	return EXPEDICION_SAVE_PATH
+
+
 # GESTIÓN DE PARTIDAS
 func iniciar_nueva_partida(tipo: TipoCaelius) -> bool:
 	var nueva_partida := PlayerData.new()
@@ -124,7 +132,7 @@ func iniciar_nueva_partida(tipo: TipoCaelius) -> bool:
 
 
 func hay_partida_guardada() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	return FileAccess.file_exists(_ruta_guardado_jugador())
 
 
 func guardar_partida() -> bool:
@@ -141,7 +149,7 @@ func _guardar_datos_jugador(datos: PlayerData) -> bool:
 		push_error("GameManager: no se puede guardar un mazo inválido.")
 		return false
 
-	var error := ResourceSaver.save(datos, SAVE_PATH)
+	var error := ResourceSaver.save(datos, _ruta_guardado_jugador())
 
 	if error != OK:
 		push_error("GameManager: fallo al guardar partida (error %s)." % error)
@@ -161,7 +169,7 @@ func cargar_partida() -> bool:
 
 	# Cargar los datos del jugador.
 	var recurso_jugador := ResourceLoader.load(
-		SAVE_PATH,
+		_ruta_guardado_jugador(),
 		"",
 		ResourceLoader.CACHE_MODE_IGNORE
 	)
@@ -172,7 +180,7 @@ func cargar_partida() -> bool:
 
 	# Cargar los datos de la expedición.
 	var recurso_expedicion := ResourceLoader.load(
-		EXPEDICION_SAVE_PATH,
+		_ruta_guardado_expedicion(),
 		"",
 		ResourceLoader.CACHE_MODE_IGNORE
 	)
@@ -214,7 +222,7 @@ func cargar_partida() -> bool:
 
 
 func borrar_partida() -> void:
-	for ruta in [SAVE_PATH, EXPEDICION_SAVE_PATH]:
+	for ruta in [_ruta_guardado_jugador(), _ruta_guardado_expedicion()]:
 		if FileAccess.file_exists(ruta):
 			var error := DirAccess.remove_absolute(ruta)
 
@@ -410,7 +418,7 @@ func guardar_expedicion() -> bool:
 
 	datos.run_id = player_data.run_id
 
-	var error := ResourceSaver.save(datos, EXPEDICION_SAVE_PATH)
+	var error := ResourceSaver.save(datos, _ruta_guardado_expedicion())
 
 	if error != OK:
 		push_error("Error al guardar la expedición: %s" % error)
@@ -420,12 +428,12 @@ func guardar_expedicion() -> bool:
 
 
 func cargar_expedicion() -> bool:
-	if not FileAccess.file_exists(EXPEDICION_SAVE_PATH):
+	if not FileAccess.file_exists(_ruta_guardado_expedicion()):
 		push_warning("No existe una expedición guardada.")
 		return false
 
 	var recurso := ResourceLoader.load(
-		EXPEDICION_SAVE_PATH,
+		_ruta_guardado_expedicion(),
 		"",
 		ResourceLoader.CACHE_MODE_IGNORE
 	)
@@ -450,7 +458,7 @@ func cargar_expedicion() -> bool:
 
 
 func hay_expedicion_guardada() -> bool:
-	return FileAccess.file_exists(EXPEDICION_SAVE_PATH)
+	return FileAccess.file_exists(_ruta_guardado_expedicion())
 
 
 func hay_partida_guardada_valida() -> bool:
@@ -459,7 +467,7 @@ func hay_partida_guardada_valida() -> bool:
 
 	# Verificar los datos del jugador.
 	var datos_jugador := ResourceLoader.load(
-		SAVE_PATH,
+		_ruta_guardado_jugador(),
 		"",
 		ResourceLoader.CACHE_MODE_IGNORE
 	) as PlayerData
@@ -475,7 +483,7 @@ func hay_partida_guardada_valida() -> bool:
 
 	# Verificar los datos de la expedición.
 	var datos_expedicion := ResourceLoader.load(
-		EXPEDICION_SAVE_PATH,
+		_ruta_guardado_expedicion(),
 		"",
 		ResourceLoader.CACHE_MODE_IGNORE
 	) as ExpedicionSaveData
