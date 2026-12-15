@@ -107,6 +107,80 @@ func _registrar_enemigo() -> void:
 	)
 
 
+func _verificar_composicion_mazo(
+	tipo: GameManager.TipoCaelius,
+	composicion: Dictionary) -> void:
+
+	var mazo := gestor.crear_mazo_inicial(tipo)
+	var rutas_actuales := _obtener_rutas_mazo(mazo)
+
+	var rutas_esperadas: Array[String] = []
+
+	for ruta in composicion:
+		var cantidad: int = composicion[ruta]
+
+		for i in range(cantidad):
+			rutas_esperadas.append(
+				"res://Data/cartas/%s.tres" % ruta
+			)
+
+	# Comparar la composición sin depender del orden.
+	rutas_actuales.sort()
+	rutas_esperadas.sort()
+
+	assert_array(rutas_actuales).is_equal(rutas_esperadas)
+
+
+func test_composicion_mazo_inicial_ira() -> void:
+	_verificar_composicion_mazo(
+		GameManager.TipoCaelius.IRA,
+		{
+			"basicas/golpe_basico": 2,
+			"basicas/golpe_fuerte": 2,
+			"basicas/escudo_basico": 1,
+			"normales/rojo/golpe_rojo_masDanoPocaVida": 2,
+			"normales/rojo/golpe_rojo_consumeVida": 1,
+			"normales/verde/defensa_verde_masEscudoSiNoTomaDano": 1,
+			"normales/violeta/cura_violeta_MasCuraConPocaVida": 1,
+			"normales/rosa/robo_rosa": 1,
+			"normales/mixta/daño_cura_rojo_violeta": 1
+		}
+	)
+
+
+func test_composicion_mazo_inicial_pena() -> void:
+	_verificar_composicion_mazo(
+		GameManager.TipoCaelius.PENA,
+		{
+			"basicas/golpe_basico": 2,
+			"basicas/golpe_fuerte": 1,
+			"basicas/escudo_basico": 1,
+			"normales/rojo/golpe_rojo_masDanoPocaVida": 1,
+			"normales/verde/defensa_verde_masEscudoSiNoTomaDano": 1,
+			"normales/violeta/cura_violeta_MasCuraConPocaVida": 3,
+			"normales/rosa/robo_rosa": 1,
+			"normales/mixta/daño_cura_rojo_violeta": 2
+		}
+	)
+
+
+func test_composicion_mazo_inicial_ego() -> void:
+	_verificar_composicion_mazo(
+		GameManager.TipoCaelius.EGO,
+		{
+			"basicas/golpe_basico": 2,
+			"basicas/golpe_fuerte": 1,
+			"basicas/escudo_basico": 2,
+			"basicas/escudo_fuerte": 1,
+			"normales/rojo/golpe_rojo_masDanoPocaVida": 1,
+			"normales/verde/defensa_verde_masEscudoSiNoTomaDano": 2,
+			"normales/verde/defensa_verde_fuerte": 1,
+			"normales/violeta/cura_violeta_MasCuraConPocaVida": 1,
+			"normales/rosa/robo_rosa": 1
+		}
+	)
+
+
 # ============================================================
 # AISLAMIENTO
 # ============================================================

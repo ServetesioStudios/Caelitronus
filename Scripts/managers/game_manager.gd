@@ -10,44 +10,11 @@ const STATS_PATHS := {
 	TipoCaelius.EGO: "res://Data/characters/stats_ego.tres",
 }
 
-const MAZOS_INICIALES := {
-	TipoCaelius.IRA: {
-		"generico/golpe_basico": 2,
-		"generico/golpe_fuerte": 2,
-		"generico/escudo_basico": 1,
-		"generico/escudo_fuerte": 0,
-		"rojo/golpe_rojo_masDanoPocaVida": 2,
-		"rojo/golpe_rojo_consumeVida": 1,
-		"verde/defensa_verde_masEscudoSiNoTomaDano": 1,
-		"verde/defensa_verde_fuerte": 0,
-		"violeta/cura_violeta_MasCuraConPocaVida": 1, 
-		"rosa/robo_rosa": 1,
-		"mixta/daño_cura_rojo_violeta": 1,
-	},
-	TipoCaelius.PENA: {
-		"generico/golpe_basico": 2, 
-		"generico/golpe_fuerte": 1, 
-		"generico/escudo_basico": 1, 
-		"generico/escudo_fuerte": 0,
-		"rojo/golpe_rojo_masDanoPocaVida": 1,
-		"verde/defensa_verde_masEscudoSiNoTomaDano": 1,
-		"violeta/cura_violeta_MasCuraConPocaVida": 3, 
-		"rosa/robo_rosa": 1,
-		"mixta/daño_cura_rojo_violeta": 2,
-	},
-	TipoCaelius.EGO: {
-		"generico/golpe_basico": 2, 
-		"generico/golpe_fuerte": 1, 
-		"generico/escudo_basico": 2, 
-		"generico/escudo_fuerte": 1,
-		"rojo/golpe_rojo_masDanoPocaVida": 1,
-		"verde/defensa_verde_masEscudoSiNoTomaDano": 2,
-		"verde/defensa_verde_fuerte": 1,
-		"violeta/cura_violeta_MasCuraConPocaVida": 1, 
-		"rosa/robo_rosa": 1,
-	},
+const MAZOS_INICIALES_PATHS := {
+	TipoCaelius.IRA: "res://Data/mazos/mazo_ira.tres",
+	TipoCaelius.PENA: "res://Data/mazos/mazo_pena.tres",
+	TipoCaelius.EGO: "res://Data/mazos/mazo_ego.tres",
 }
-
 
 enum TipoCaelius { PENA, IRA, EGO }
 enum TipoEncuentro { NORMAL, JEFE }
@@ -235,36 +202,26 @@ func borrar_partida() -> void:
 	limpiar_encuentro()
 
 # MAZO INICIAL
-func crear_mazo_inicial(tipo: TipoCaelius) -> Array[CardData]:
-	var mazo: Array[CardData] = []
-	var composicion: Dictionary = MAZOS_INICIALES.get(tipo, {})
 
-	if composicion.is_empty():
+# MAZO INICIAL
+func crear_mazo_inicial(tipo: TipoCaelius) -> Array[CardData]:
+	var ruta: String = MAZOS_INICIALES_PATHS.get(tipo, "")
+
+	if ruta.is_empty():
 		push_error("GameManager: no existe un mazo inicial para el Caelius seleccionado.")
 		return []
 
-	for nombre_carta in composicion.keys():
-		var cantidad: int = composicion[nombre_carta]
+	if not ResourceLoader.exists(ruta):
+		push_error("GameManager: no existe el recurso %s." % ruta)
+		return []
 
-		if cantidad < 0:
-			push_error("GameManager: cantidad de cartas inválida.")
-			return []
+	var composicion := load(ruta) as DeckData
 
-		if cantidad == 0:
-			continue
+	if composicion == null:
+		push_error("GameManager: no se pudo cargar el mazo inicial %s." % ruta)
+		return []
 
-		var carta := load(
-			"res://Data/cartas/%s.tres" % nombre_carta
-		) as CardData
-
-		if carta == null:
-			push_error("GameManager: no se pudo cargar la carta %s." % nombre_carta)
-			return []
-
-		for i in range(cantidad):
-			mazo.append(carta)
-
-	return mazo
+	return composicion.crear_mazo()
 
 
 # Verificar que el mazo tenga cartas y referencias válidas.

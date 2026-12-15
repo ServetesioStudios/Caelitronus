@@ -2,7 +2,7 @@
 extends GdUnitTestSuite
 
 const PROFETA = preload(
-	"res://Data/cartas/rosa/robo_rosa.tres"
+	"res://Data/cartas/normales/rosa/robo_rosa.tres"
 )
 
 const MANO_SCRIPT = preload(

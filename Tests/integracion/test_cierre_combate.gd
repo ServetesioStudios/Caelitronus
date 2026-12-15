@@ -10,11 +10,11 @@ const MANO_SCRIPT = preload(
 )
 
 const MARTIRIO = preload(
-	"res://Data/cartas/rojo/golpe_rojo_consumeVida.tres"
+	"res://Data/cartas/normales/rojo/golpe_rojo_consumeVida.tres"
 )
 
 const PROFETA = preload(
-	"res://Data/cartas/rosa/robo_rosa.tres"
+	"res://Data/cartas/normales/rosa/robo_rosa.tres"
 )
 
 

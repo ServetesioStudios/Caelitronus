@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DeckData" format=3 uid="uid://cwck5t2hh1w1l"]
+
+[ext_resource type="Script" uid="uid://wr8ukg3kbesn" path="res://Scripts/cartas/card_data.gd" id="1_0wgle"]
+[ext_resource type="Resource" uid="uid://c3c0qk8e3hodi" path="res://Data/cartas/basicas/escudo_basico.tres" id="2_4208i"]
+[ext_resource type="Script" uid="uid://bsdgsm6tl5u6g" path="res://Scripts/cartas/deck_data.gd" id="2_br2ip"]
+[ext_resource type="Resource" uid="uid://bhlqwib3dqgh6" path="res://Data/cartas/basicas/escudo_fuerte.tres" id="3_1xsak"]
+[ext_resource type="Resource" uid="uid://6nj68wtaqqd" path="res://Data/cartas/basicas/golpe_basico.tres" id="4_w6jyq"]
+[ext_resource type="Resource" uid="uid://dxk8dmv0u6raq" path="res://Data/cartas/basicas/golpe_fuerte.tres" id="5_3cwtc"]
+[ext_resource type="Resource" uid="uid://bh1d1msauj1mr" path="res://Data/cartas/normales/rojo/golpe_rojo_masDanoPocaVida.tres" id="6_u74c3"]
+[ext_resource type="Resource" uid="uid://cujmdvg0jtrvo" path="res://Data/cartas/normales/verde/defensa_verde_fuerte.tres" id="7_wht1p"]
+[ext_resource type="Resource" uid="uid://vh35l3xfm7au" path="res://Data/cartas/normales/verde/defensa_verde_masEscudoSiNoTomaDano.tres" id="8_4ui8v"]
+[ext_resource type="Resource" uid="uid://1mgbvtiyvao3" path="res://Data/cartas/normales/violeta/cura_violeta_MasCuraConPocaVida.tres" id="9_8jukf"]
+[ext_resource type="Resource" uid="uid://coo71kewplua7" path="res://Data/cartas/normales/rosa/robo_rosa.tres" id="10_qdu3t"]
+
+[resource]
+script = ExtResource("2_br2ip")
+cartas = Dictionary[ExtResource("1_0wgle"), int]({
+ExtResource("2_4208i"): 2,
+ExtResource("3_1xsak"): 1,
+ExtResource("4_w6jyq"): 2,
+ExtResource("5_3cwtc"): 1,
+ExtResource("6_u74c3"): 1,
+ExtResource("7_wht1p"): 1,
+ExtResource("8_4ui8v"): 2,
+ExtResource("9_8jukf"): 1,
+ExtResource("10_qdu3t"): 1
+})
+metadata/_custom_type_script = "uid://bsdgsm6tl5u6g"

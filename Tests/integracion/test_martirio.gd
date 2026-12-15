@@ -2,7 +2,7 @@
 extends GdUnitTestSuite
 
 const MARTIRIO = preload(
-	"res://Data/cartas/rojo/golpe_rojo_consumeVida.tres"
+	"res://Data/cartas/normales/rojo/golpe_rojo_consumeVida.tres"
 )
 
 var resolver: CardEffectResolver

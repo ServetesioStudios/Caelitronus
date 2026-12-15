@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DeckData" format=3 uid="uid://bp0x4seeotf28"]
+
+[ext_resource type="Script" uid="uid://wr8ukg3kbesn" path="res://Scripts/cartas/card_data.gd" id="1_0ufuv"]
+[ext_resource type="Script" uid="uid://bsdgsm6tl5u6g" path="res://Scripts/cartas/deck_data.gd" id="2_6ayyi"]
+[ext_resource type="Resource" uid="uid://c3c0qk8e3hodi" path="res://Data/cartas/basicas/escudo_basico.tres" id="2_7hm7s"]
+[ext_resource type="Resource" uid="uid://6nj68wtaqqd" path="res://Data/cartas/basicas/golpe_basico.tres" id="4_eumgy"]
+[ext_resource type="Resource" uid="uid://byk11mf15outl" path="res://Data/cartas/normales/rojo/golpe_rojo_consumeVida.tres" id="5_7iy5s"]
+[ext_resource type="Resource" uid="uid://dxk8dmv0u6raq" path="res://Data/cartas/basicas/golpe_fuerte.tres" id="5_26tjj"]
+[ext_resource type="Resource" uid="uid://bh1d1msauj1mr" path="res://Data/cartas/normales/rojo/golpe_rojo_masDanoPocaVida.tres" id="6_q6q0t"]
+[ext_resource type="Resource" uid="uid://vh35l3xfm7au" path="res://Data/cartas/normales/verde/defensa_verde_masEscudoSiNoTomaDano.tres" id="7_5l4tc"]
+[ext_resource type="Resource" uid="uid://1mgbvtiyvao3" path="res://Data/cartas/normales/violeta/cura_violeta_MasCuraConPocaVida.tres" id="8_a0wf3"]
+[ext_resource type="Resource" uid="uid://coo71kewplua7" path="res://Data/cartas/normales/rosa/robo_rosa.tres" id="9_sviba"]
+[ext_resource type="Resource" uid="uid://cxtlgfe7ng23e" path="res://Data/cartas/normales/mixta/daño_cura_rojo_violeta.tres" id="10_up1ei"]
+
+[resource]
+script = ExtResource("2_6ayyi")
+cartas = Dictionary[ExtResource("1_0ufuv"), int]({
+ExtResource("4_eumgy"): 2,
+ExtResource("5_26tjj"): 2,
+ExtResource("2_7hm7s"): 1,
+ExtResource("5_7iy5s"): 1,
+ExtResource("6_q6q0t"): 2,
+ExtResource("7_5l4tc"): 1,
+ExtResource("8_a0wf3"): 1,
+ExtResource("9_sviba"): 1,
+ExtResource("10_up1ei"): 1
+})
+metadata/_custom_type_script = "uid://bsdgsm6tl5u6g"

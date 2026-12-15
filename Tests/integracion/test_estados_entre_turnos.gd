@@ -2,7 +2,7 @@
 extends GdUnitTestSuite
 
 const TRONO_INQUEBRANTABLE = preload(
-	"res://Data/cartas/verde/defensa_verde_masEscudoSiNoTomaDano.tres"
+	"res://Data/cartas/normales/verde/defensa_verde_masEscudoSiNoTomaDano.tres"
 )
 
 

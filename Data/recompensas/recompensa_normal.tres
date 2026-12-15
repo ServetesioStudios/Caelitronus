@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CardRewardPool" format=3 uid="uid://bxs78qg75xpdw"]
+
+[ext_resource type="Script" uid="uid://wr8ukg3kbesn" path="res://Scripts/cartas/card_data.gd" id="1_i2uc3"]
+[ext_resource type="Script" uid="uid://btnlju8fd5skg" path="res://Scripts/cartas/card_reward_pool.gd" id="2_buy4c"]
+[ext_resource type="Resource" uid="uid://cxtlgfe7ng23e" path="res://Data/cartas/normales/mixta/daño_cura_rojo_violeta.tres" id="2_oot5n"]
+[ext_resource type="Resource" uid="uid://byk11mf15outl" path="res://Data/cartas/normales/rojo/golpe_rojo_consumeVida.tres" id="3_ksn73"]
+[ext_resource type="Resource" uid="uid://bh1d1msauj1mr" path="res://Data/cartas/normales/rojo/golpe_rojo_masDanoPocaVida.tres" id="4_uatmd"]
+[ext_resource type="Resource" uid="uid://coo71kewplua7" path="res://Data/cartas/normales/rosa/robo_rosa.tres" id="5_m8dch"]
+
+[resource]
+script = ExtResource("2_buy4c")
+cartas = Array[ExtResource("1_i2uc3")]([ExtResource("2_oot5n"), ExtResource("3_ksn73"), ExtResource("4_uatmd"), ExtResource("5_m8dch"), null, null, null])
+metadata/_custom_type_script = "uid://btnlju8fd5skg"
