@@ -205,14 +205,14 @@ func _tween_habilidad() -> void:
 	tween.tween_property(self, "position", pos_original + Vector2(0, -20), 0.1)
 	tween.tween_property(self, "position", pos_original, 0.1)
 
-func reproducir_animacion(nombre: String) -> void:
+func reproducir_animacion(nombre_animacion: String) -> void:
 	if animador != null:
-		animador.reproducir(nombre)
+		animador.reproducir(nombre_animacion)
 	else:
-		_reproducir_animacion_fallback(nombre)
+		_reproducir_animacion_fallback(nombre_animacion)
 
-func _reproducir_animacion_fallback(nombre: String) -> void:
-	match nombre:
+func _reproducir_animacion_fallback(nombre_animacion: String) -> void:
+	match nombre_animacion:
 		"ataque": _tween_ataque()
 		"defensa": _tween_defensa()
 		"habilidad": _tween_habilidad()

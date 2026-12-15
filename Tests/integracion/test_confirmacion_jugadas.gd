@@ -721,3 +721,60 @@ func test_bloquear_jugadas_durante_un_efecto() -> void:
 	assert_bool(
 		_obtener_carta_ui(0).permitir_arrastre
 	).is_true()
+
+
+
+func test_cancelar_pago_por_objetivo_liberado() -> void:
+	var carta := _crear_carta("Ataque genérico", 0, 1)
+
+	await _preparar_mano(
+		[carta],
+		_eteres_iniciales()
+	)
+
+	# Crear un objetivo temporal.
+	var enemigo_temporal := Enemy.new()
+	enemigo_temporal.max_hp = 100
+	enemigo_temporal.hp = 100
+
+	batalla.combat_manager.enemigos.append(
+		enemigo_temporal
+	)
+
+	# Iniciar una jugada con selección de éteres.
+	batalla.intentar_jugar_carta(
+		carta,
+		enemigo_temporal,
+		_obtener_carta_ui(0)
+	)
+
+	assert_bool(
+		batalla.ether_ui.modo_seleccion
+	).is_true()
+
+	assert_object(
+		batalla.objetivo_pendiente
+	).is_same(enemigo_temporal)
+
+	# Simular la eliminación del objetivo durante la espera.
+	batalla.combat_manager.enemigos.erase(
+		enemigo_temporal
+	)
+
+	enemigo_temporal.free()
+
+	assert_bool(
+		is_instance_valid(batalla.objetivo_pendiente)
+	).is_false()
+
+	# Intentar completar el pago.
+	batalla.ether_ui.botones[2].pressed.emit()
+
+	# No deben consumirse recursos ni ejecutarse efectos.
+	_comprobar_sin_jugada(
+		[carta],
+		_eteres_iniciales()
+	)
+
+	# La selección debe cerrarse y liberar la interfaz.
+	_comprobar_jugada_finalizada()

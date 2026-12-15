@@ -1,5 +1,5 @@
 
-extends "res://Scripts/batalla/battle_scene.gd"
+extends "res://Scripts/batalla/combat_controller.gd"
 
 const MANO_SCRIPT = preload(
 	"res://Scripts/cartas/mano.gd"
@@ -188,6 +188,7 @@ func _crear_indicadores_jugador(jugador: Player) -> void:
 	_agregar_nodo(jugador, escudo, "Shield")
 
 
+
 # ============================================================
 # INICIALIZACIÓN EXCLUSIVA DE TESTING
 # ============================================================
@@ -204,65 +205,7 @@ func _ready() -> void:
 	combat_manager.player = player
 	combat_manager.estado = CombatManager.Estado.TURNO_JUGADOR
 
-	card_effect_resolver.configurar(deck_manager)
-
-	card_effect_resolver.contexto.configurar_mano(
-		mano_ui
-	)
-
-	card_effect_resolver.contexto.animador_cartas = (
-		animador_cartas
-	)
-
-	card_play_validator = CardPlayValidator.new(
-		deck_manager,
-		ether_manager,
-		combat_manager,
-		player,
-		card_effect_resolver,
-		_motivo_bloqueo_local
-	)
-
-	mano_ui.card_play_validator = card_play_validator
-	mano_ui.animador_cartas = animador_cartas
-
-	ui_mazos.configurar(deck_manager)
-
-	btn_fin_turno.configurar(
-		deck_manager,
-		ether_manager,
-		combat_manager,
-		card_play_validator
-	)
-
-	deck_manager.mano_actualizada.connect(
-		mano_ui.mostrar_mano
-	)
-
-	deck_manager.cartas_robadas.connect(
-		mano_ui.registrar_cartas_robadas
-	)
-
-	deck_manager.estado_robo_actualizado.connect(
-		_on_estado_robo_actualizado
-	)
-
-	deck_manager.presentar_robo = _presentar_robo
-
-	ether_manager.eteres_actualizados.connect(
-		mano_ui.actualizar_disponibilidad_todas
-	)
-
-	ether_ui.seleccion_actualizada.connect(
-		_on_seleccion_eter_actualizada
-	)
-
-	zona_drop.carta_soltada.connect(
-		_on_carta_soltada
-	)
-
-	btn_fin_turno.pressed.connect(
-		_on_fin_turno_presionado
-	)
+	# Reutilizar la configuración del controlador real.
+	_configurar_sistemas_comunes()
 
 	_actualizar_interfaz_acciones()

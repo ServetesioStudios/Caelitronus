@@ -6,7 +6,7 @@ extends EffectData
 @export var bonus_sin_daño: int = 3
 
 
-func aplicar(fuente: CombatEntity, objetivo: CombatEntity) -> void:
+func aplicar(fuente: CombatEntity, _objetivo: CombatEntity) -> void:
 	if not is_instance_valid(fuente):
 		return
 

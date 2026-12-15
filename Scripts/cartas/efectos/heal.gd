@@ -10,7 +10,7 @@ extends EffectData
 @export var curacion_adicional: int = 4
 
 
-func aplicar(fuente: CombatEntity, objetivo: CombatEntity) -> void:
+func aplicar(fuente: CombatEntity, _objetivo: CombatEntity) -> void:
 	if fuente == null or fuente.max_hp <= 0:
 		return
 

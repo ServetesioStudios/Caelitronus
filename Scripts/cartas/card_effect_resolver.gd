@@ -50,6 +50,9 @@ func ejecutar_carta(
 			contexto.cancelar_ejecucion()
 			break
 
+		# Los efectos pueden ser síncronos o asíncronos.
+		# Esperar su finalización antes de continuar la ejecución.
+		@warning_ignore("redundant_await")
 		await efecto.ejecutar(contexto, fuente, objetivo)
 
 	# Liberar el estado de ejecución.

@@ -17,7 +17,7 @@ enum SceneID {
 const SCENE_PATHS := {
 	SceneID.MENU_PRINCIPAL: "res://Scenes/menus/menu_principal.tscn",
 	SceneID.SELECT_PERSONAJE: "res://Scenes/menus/select_personaje.tscn",
-	SceneID.BATALLA: "res://Scenes/battle_scene.tscn",
+	SceneID.BATALLA: "res://Scenes/combate.tscn",
 	SceneID.CINEMATICA_INICIO: "res://Scenes/cinematicas/cinematica_inicio.tscn",
 	SceneID.AJUSTES: "res://Scenes/menus/ajustes.tscn",
 	SceneID.CREDITOS: "res://Scenes/menus/creditos.tscn",

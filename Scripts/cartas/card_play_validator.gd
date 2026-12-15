@@ -60,7 +60,7 @@ func acciones_disponibles(
 		motivo_no_jugable = "Sistema de efectos no disponible"
 		return false
 
-	# Consultar las operaciones coordinadas por Battle Scene.
+	# Consultar las operaciones coordinadas por CombatController.
 	motivo_no_jugable = consultar_bloqueo_local.call(
 		permitir_pago_pendiente)
 
@@ -118,8 +118,45 @@ func puede_jugar(
 			motivo_no_jugable = "No se cumplen los requisitos de esta carta"
 			return false
 
-	# --------------------------------------------------------
-	# CARTA JUGABLE
-	# --------------------------------------------------------
-
+	#Jugable
 	return true
+	
+	
+# ============================================================
+# VALIDACIÓN DE OBJETIVOS
+# ============================================================
+
+
+func objetivo_valido(
+	carta: CardData,
+	objetivo: CombatEntity) -> bool:
+
+	# Comprobar que la carta y el objetivo sean válidos.
+	if carta == null or not is_instance_valid(objetivo):
+		return false
+
+	# Rechazar entidades derrotadas o pendientes de eliminación.
+	if objetivo.is_queued_for_deletion() or objetivo.hp <= 0:
+		return false
+
+	# Determinar si el objetivo pertenece al combate.
+	var es_jugador: bool = objetivo == player
+
+	var es_enemigo: bool = (
+		objetivo is Enemy
+		and objetivo in combat_manager.enemigos
+	)
+
+	# Validar según las reglas de la carta.
+	match carta.tipo_objetivo:
+		CardData.TipoObjetivo.PROPIO:
+			return es_jugador
+
+		CardData.TipoObjetivo.ENEMIGO_FIJO, \
+		CardData.TipoObjetivo.ENEMIGO_CUALQUIERA:
+			return es_enemigo
+
+		CardData.TipoObjetivo.LIBRE:
+			return es_jugador or es_enemigo
+
+	return false

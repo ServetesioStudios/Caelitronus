@@ -45,6 +45,7 @@ var carta_pendiente: CardData = null
 var carta_ui_pendiente: CardUI = null
 var objetivo_pendiente: CombatEntity = null
 
+
 # ============================================================
 # INICIALIZACIÓN
 # ============================================================
@@ -54,10 +55,40 @@ func _ready() -> void:
 		btn_fin_turno.disabled = true
 		push_error("Batalla: no existe un mazo persistente válido.")
 		return
-		
+
 	MusicManager.play_battle()
 
 	# Cargar perfil de éter del Caelius.
+	ether_manager.iniciar_combate(_obtener_perfil_eter())
+
+	# Crear enemigo.
+	enemy = crear_enemigo_combate()
+
+	if enemy == null:
+		push_error("Batalla: no se pudo iniciar el combate.")
+		return
+
+	var enemigos: Array[Enemy] = [enemy]
+
+	# Configurar mazo.
+	deck_manager.iniciar_mazo(
+		GameManager.player_data.deck)
+
+	# Configurar los sistemas que participan en el combate.
+	_configurar_sistemas_comunes()
+
+	# Conectar los eventos del ciclo de combate.
+	_conectar_eventos_combate()
+
+	# Iniciar combate.
+	combat_manager.iniciar_combate(
+		player,
+		enemigos)
+
+	mano_ui.actualizar_disponibilidad_todas()
+
+
+func _obtener_perfil_eter() -> EtherProfileData:
 	var perfil_eter: EtherProfileData
 
 	match player.tipo_caelius:
@@ -76,28 +107,19 @@ func _ready() -> void:
 				"res://Data/characters/ether_profiles/ether_ego.tres"
 			)
 
-	ether_manager.iniciar_combate(perfil_eter)
+	return perfil_eter
 
-	# Crear enemigo.
-	enemy = crear_enemigo_combate()
 
-	if enemy == null:
-		push_error("Batalla: no se pudo iniciar el combate.")
-		return
-
-	var enemigos: Array[Enemy] = [enemy]
-
+func _configurar_sistemas_comunes() -> void:
 	# Conectar DropZone.
-	zona_drop.carta_soltada.connect(_on_carta_soltada)
+	zona_drop.carta_soltada.connect(
+		_on_carta_soltada)
 
 	# Conectar selección de éteres.
 	ether_ui.seleccion_actualizada.connect(
 		_on_seleccion_eter_actualizada)
 
-	# Configurar mazo.
-	deck_manager.iniciar_mazo(
-		GameManager.player_data.deck)
-
+	# Configurar contadores de mazos.
 	ui_mazos.configurar(deck_manager)
 
 	# Configurar animador de cartas.
@@ -109,12 +131,10 @@ func _ready() -> void:
 		_on_estado_robo_actualizado)
 
 	deck_manager.cartas_robadas.connect(
-		mano_ui.registrar_cartas_robadas
-	)
+		mano_ui.registrar_cartas_robadas)
 
 	deck_manager.mano_actualizada.connect(
-		mano_ui.mostrar_mano
-	)
+		mano_ui.mostrar_mano)
 
 	# Configurar resolver y validador.
 	card_effect_resolver.configurar(deck_manager)
@@ -130,42 +150,42 @@ func _ready() -> void:
 		_motivo_bloqueo_local)
 
 	mano_ui.card_play_validator = card_play_validator
+
 	btn_fin_turno.configurar(
-	deck_manager,
-	ether_manager,
-	combat_manager,
-	card_play_validator)
+		deck_manager,
+		ether_manager,
+		combat_manager,
+		card_play_validator)
 
 	# Actualización visual por cambios de éteres.
 	ether_manager.eteres_actualizados.connect(
-		mano_ui.actualizar_disponibilidad_todas
-	)
+		mano_ui.actualizar_disponibilidad_todas)
 
+	# Botón finalizar turno.
+	btn_fin_turno.pressed.connect(
+		_on_fin_turno_presionado)
+
+
+func _conectar_eventos_combate() -> void:
 	# Eventos del turno del jugador.
 	combat_manager.turno_jugador_iniciado.connect(
-		ether_manager.iniciar_turno
-	)
+		ether_manager.iniciar_turno)
 
 	combat_manager.turno_jugador_iniciado.connect(
-		deck_manager.iniciar_turno
-	)
+		deck_manager.iniciar_turno)
 
 	combat_manager.turno_jugador_iniciado.connect(
-		_actualizar_interfaz_acciones
-	)
+		_actualizar_interfaz_acciones)
 
 	# Eventos del turno enemigo.
 	combat_manager.turno_enemigo_iniciado.connect(
-		ether_manager.finalizar_turno
-	)
+		ether_manager.finalizar_turno)
 
 	combat_manager.turno_enemigo_iniciado.connect(
-		mano_ui.actualizar_disponibilidad_todas
-	)
+		mano_ui.actualizar_disponibilidad_todas)
 
 	combat_manager.turno_enemigo_iniciado.connect(
-		_cancelar_pago_pendiente
-	)
+		_cancelar_pago_pendiente)
 
 	combat_manager.turno_enemigo_iniciado.connect(
 		func(): btn_fin_turno.establecer_habilitado(false)
@@ -173,8 +193,7 @@ func _ready() -> void:
 
 	# Eventos del combate.
 	combat_manager.combate_terminado.connect(
-		_on_combate_terminado
-	)
+		_on_combate_terminado)
 
 	combat_manager.enemigo_actuo.connect(
 		func(enemigo):
@@ -183,27 +202,6 @@ func _ready() -> void:
 			)
 	)
 
-	combat_manager.accion_enemigo_realizada.connect(
-		_on_accion_enemigo_realizada
-	)
-
-	# Botón finalizar turno.
-	btn_fin_turno.pressed.connect(
-		_on_fin_turno_presionado
-	)
-
-	# Iniciar combate.
-	combat_manager.iniciar_combate(
-		player,
-		enemigos
-	)
-
-	mano_ui.actualizar_disponibilidad_todas()
-
-
-# ============================================================
-# CREACIÓN DEL ENEMIGO
-# ============================================================
 
 func crear_enemigo_combate() -> Enemy:
 	var datos: EnemyData = GameManager.enemy_data_encuentro
@@ -230,7 +228,6 @@ func crear_enemigo_combate() -> Enemy:
 	nuevo_enemigo.position = Vector2(965, 100)
 
 	return nuevo_enemigo
-
 
 # ============================================================
 # PROCESAMIENTO DEL ARRASTRE
@@ -357,30 +354,6 @@ func _resolver_objetivo(
 
 	return null
 
-# Comprobar que el objetivo siga siendo válido antes del pago.
-func _objetivo_valido(
-	carta: CardData,
-	objetivo: CombatEntity) -> bool:
-
-	if carta == null or not is_instance_valid(objetivo):
-		return false
-
-	if objetivo.is_queued_for_deletion() or objetivo.hp <= 0:
-		return false
-
-	match carta.tipo_objetivo:
-		CardData.TipoObjetivo.PROPIO:
-			return objetivo == player
-
-		CardData.TipoObjetivo.ENEMIGO_FIJO, \
-		CardData.TipoObjetivo.ENEMIGO_CUALQUIERA:
-			return objetivo == enemy
-
-		CardData.TipoObjetivo.LIBRE:
-			return objetivo == player or objetivo == enemy
-
-	return false
-
 
 func _entidad_mas_cercana(
 	posicion_global: Vector2,
@@ -461,6 +434,10 @@ func _on_seleccion_eter_actualizada(indices: Array[int]) -> void:
 
 	if not ether_ui.seleccion_completa():
 		return
+	
+	if not is_instance_valid(objetivo_pendiente):
+		_cancelar_pago_pendiente()
+		return
 
 	_confirmar_jugada(
 		carta_pendiente,
@@ -520,7 +497,7 @@ func intentar_jugar_carta(
 		)
 		return
 
-	if not _objetivo_valido(carta, objetivo):
+	if not card_play_validator.objetivo_valido(carta, objetivo):
 		return
 
 	# Solicitar selección de éteres genéricos.
@@ -556,7 +533,7 @@ func _confirmar_jugada(
 		_cancelar_pago_pendiente()
 		return
 
-	if not _objetivo_valido(carta, objetivo):
+	if not card_play_validator.objetivo_valido(carta, objetivo):
 		_cancelar_pago_pendiente()
 		return
 
@@ -702,11 +679,6 @@ func _carta_ui_valida(
 # ============================================================
 # EVENTOS DEL COMBATE
 # ============================================================
-
-func _on_accion_enemigo_realizada(
-	_enemigo: Enemy,
-	_descripcion: String) -> void:
-	pass
 
 # Cancelar todas las operaciones pendientes del combate.
 func _cerrar_operaciones_combate(

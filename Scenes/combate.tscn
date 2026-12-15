@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dmu6hcrme284g"]
 
 [ext_resource type="Texture2D" uid="uid://1ujq4vhia20d" path="res://Assets/BckGrnd/Bonefield_mvt.png" id="1_bxpjm"]
-[ext_resource type="Script" uid="uid://ta11uy1xj5dd" path="res://Scripts/batalla/battle_scene.gd" id="1_qf52c"]
+[ext_resource type="Script" uid="uid://ta11uy1xj5dd" path="res://Scripts/batalla/combat_controller.gd" id="1_qf52c"]
 [ext_resource type="PackedScene" uid="uid://bjsf3q6hvbyji" path="res://Scenes/player.tscn" id="2_4ohde"]
 [ext_resource type="Script" uid="uid://c4jqqidawt18b" path="res://Scripts/batalla/ether_manager.gd" id="4_wb0gu"]
 [ext_resource type="Texture2D" uid="uid://c8m4k5tnnhfda" path="res://Assets/BckGrnd/paperallborder.png" id="5_fowxk"]
@@ -58,7 +58,7 @@ font_size = 25
 shadow_size = 10
 shadow_color = Color(0, 0, 0, 1)
 
-[node name="Node2D" type="Node2D" unique_id=1257884240]
+[node name="Combate" type="Node2D" unique_id=1257884240]
 script = ExtResource("1_qf52c")
 
 [node name="CombatManager" type="Node" parent="." unique_id=1525832342]

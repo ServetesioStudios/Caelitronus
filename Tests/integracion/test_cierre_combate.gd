@@ -64,11 +64,6 @@ func before_test() -> void:
 			eventos_turno.append("enemigo")
 	)
 
-	# Activar la presentación real del reciclaje.
-	batalla.deck_manager.presentar_reciclaje = (
-		batalla._presentar_reciclaje
-	)
-
 	_configurar_texturas_mazos()
 
 	# Mantener las animaciones activas hasta que las
