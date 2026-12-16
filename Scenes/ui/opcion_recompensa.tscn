@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://qib4pemg1uih"]
+
+[ext_resource type="Script" uid="uid://bmnm76vtj5scq" path="res://Scripts/ui/opcion_recompensa.gd" id="1_8usgd"]
+[ext_resource type="PackedScene" uid="uid://c2vtruyogl3dt" path="res://Scenes/ui/card_ui.tscn" id="1_245m6"]
+[ext_resource type="Script" uid="uid://b8yohj6agvbay" path="res://Scripts/menus/boton_ui.gd" id="3_52kyl"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l1myo"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.9098039, 0.7764706, 0.41568628, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="OpcionRecompensa" type="VBoxContainer" unique_id=489558340]
+custom_minimum_size = Vector2(220, 0)
+theme_override_constants/separation = 8
+script = ExtResource("1_8usgd")
+
+[node name="Marco" type="Control" parent="." unique_id=1466902931]
+custom_minimum_size = Vector2(220, 210)
+layout_mode = 2
+
+[node name="CardUI" parent="Marco" unique_id=624613661 instance=ExtResource("1_245m6")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -70.0
+offset_top = -100.0
+offset_right = 70.0
+offset_bottom = 100.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BordeSeleccion" type="Panel" parent="Marco" unique_id=2117437879]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -75.0
+offset_top = -105.0
+offset_right = 75.0
+offset_bottom = 105.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_l1myo")
+
+[node name="BtnSeleccion" type="Button" parent="Marco" unique_id=1641075361]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -75.0
+offset_top = -105.0
+offset_right = 75.0
+offset_bottom = 105.0
+grow_horizontal = 2
+grow_vertical = 2
+flat = true
+script = ExtResource("3_52kyl")
+
+[node name="Descripcion" type="Label" parent="." unique_id=146080047]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+autowrap_mode = 3

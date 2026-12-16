@@ -1,5 +1,7 @@
 extends Node2D
 
+const GESTOR_RESULTADOS = preload(
+	"res://Scripts/managers/game_manager.gd")
 # ============================================================
 # REFERENCIAS A NODOS
 # ============================================================
@@ -713,6 +715,7 @@ func _cerrar_operaciones_combate(
 		animador_cartas.cancelar_animaciones_reciclaje()
 
 
+
 func _on_combate_terminado(victoria: bool) -> void:
 	if cerrando_combate:
 		return
@@ -722,8 +725,7 @@ func _on_combate_terminado(victoria: bool) -> void:
 	# Resolver las consecuencias del combate sobre la partida.
 	var resultado := GameManager.resolver_resultado_combate(
 		victoria,
-		player.max_hp
-	)
+		player.max_hp)
 
 	if resultado == GameManager.ResultadoEncuentro.ERROR:
 		return
@@ -731,27 +733,75 @@ func _on_combate_terminado(victoria: bool) -> void:
 	# Mostrar la interfaz de resultados.
 	var pantalla_resultado = SceneManager.add_overlay(
 		SceneManager.SceneID.RESULTADO_COMBATE,
-		$CanvasLayer
-	)
+		$CanvasLayer)
 
 	if pantalla_resultado == null:
 		return
 
+	_configurar_pantalla_resultado(
+		pantalla_resultado,
+		resultado,
+		GameManager)
+
+
+func _configurar_pantalla_resultado(
+	pantalla_resultado,
+	resultado: GameManager.ResultadoEncuentro,
+	gestor: GESTOR_RESULTADOS) -> void:
+
 	pantalla_resultado.configurar(resultado)
 
-	
 	pantalla_resultado.accion_solicitada.connect(
 		_on_resultado_confirmado.bind(
 			resultado,
-			pantalla_resultado)
-	)
+			pantalla_resultado,
+			gestor))
+
+	if resultado == GameManager.ResultadoEncuentro.VICTORIA:
+		pantalla_resultado.cambio_solicitado.connect(
+			_on_cambio_recompensa.bind(
+				pantalla_resultado,
+				gestor))
+
+		pantalla_resultado.mostrar_recompensas(
+			gestor.obtener_opciones_recompensa(),
+			gestor.puede_cambiar_recompensa())
 
 
+# ============================================================
+# CAMBIO DE RECOMPENSAS
+# ============================================================
 
+func _on_cambio_recompensa(
+	pantalla_resultado,
+	gestor: GESTOR_RESULTADOS) -> void:
+
+	if not is_instance_valid(pantalla_resultado):
+		return
+
+	# Solicitar el cambio al responsable de las recompensas.
+	if gestor.cambiar_recompensa():
+		pantalla_resultado.mostrar_recompensas(
+			gestor.obtener_opciones_recompensa(),
+			gestor.puede_cambiar_recompensa())
+	else:
+		# Conservar las cartas y la selección actuales.
+		pantalla_resultado.actualizar_disponibilidad_cambio(
+			gestor.puede_cambiar_recompensa())
+
+
+# ============================================================
+# CONFIRMACIÓN DEL RESULTADO
+# ============================================================
 
 func _on_resultado_confirmado(
+	carta: CardData,
 	resultado: GameManager.ResultadoEncuentro,
-	pantalla_resultado) -> void:
+	pantalla_resultado,
+	gestor: GESTOR_RESULTADOS) -> void:
+
+	if not is_instance_valid(pantalla_resultado):
+		return
 
 	var confirmado: bool
 
@@ -759,21 +809,41 @@ func _on_resultado_confirmado(
 	# únicamente el guardado.
 	if (
 		resultado == GameManager.ResultadoEncuentro.VICTORIA
-		and GameManager.hay_guardado_victoria_pendiente()
+		and gestor.hay_guardado_victoria_pendiente()
 	):
-		confirmado = GameManager.reintentar_guardado_victoria()
+		confirmado = gestor.reintentar_guardado_victoria()
 
 	else:
-		# Confirmar el resultado del encuentro.
-		confirmado = GameManager.confirmar_resultado_encuentro(
-			resultado)
+		# Confirmar la carta elegida o la omisión.
+		confirmado = gestor.confirmar_resultado_encuentro(
+			resultado,
+			carta)
 
 	# No abandonar el combate si la confirmación falla.
 	if not confirmado:
-		if is_instance_valid(pantalla_resultado):
+		if (
+			resultado == GameManager.ResultadoEncuentro.VICTORIA
+			and gestor.hay_recompensa_pendiente()
+			and not gestor.hay_guardado_victoria_pendiente()
+		):
+			# La decisión todavía no fue aplicada.
+			# Permitir elegir nuevamente.
+			pantalla_resultado.mostrar_recompensas(
+				gestor.obtener_opciones_recompensa(),
+				gestor.puede_cambiar_recompensa(),
+				true)
+		else:
+			# La decisión ya fue aplicada.
+			# Solo permitir reintentar el guardado.
 			pantalla_resultado.mostrar_error_confirmacion()
 
 		return
+
+	_transicionar_resultado(resultado)
+
+
+func _transicionar_resultado(
+	resultado: GameManager.ResultadoEncuentro) -> void:
 
 	# Coordinar la transición correspondiente.
 	match resultado:
@@ -785,6 +855,7 @@ func _on_resultado_confirmado(
 		GameManager.ResultadoEncuentro.FIN_DEMO:
 			SceneManager.change_scene(
 				SceneManager.SceneID.MENU_PRINCIPAL)
+
 
 
 func _exit_tree() -> void:

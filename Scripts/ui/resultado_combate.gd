@@ -1,12 +1,12 @@
-
 extends Control
 
-signal accion_solicitada
-
+signal accion_solicitada(carta: CardData)
+signal cambio_solicitado
 
 @onready var label_mensaje: Label = $Mensaje
 @onready var btn_accion: Button = $BtnAccion
 @onready var label_accion: Label = $BtnAccion/texto
+@onready var panel_recompensas: PanelRecompensas = $PanelRecompensas
 
 var resultado: GameManager.ResultadoEncuentro = (
 	GameManager.ResultadoEncuentro.DERROTA)
@@ -14,8 +14,19 @@ var resultado: GameManager.ResultadoEncuentro = (
 
 func _ready() -> void:
 	btn_accion.pressed.connect(_on_btn_accion_pressed)
+
+	panel_recompensas.confirmacion_solicitada.connect(
+		_on_recompensa_confirmada)
+
+	panel_recompensas.cambio_solicitado.connect(
+		_on_cambio_solicitado)
+
 	actualizar_mensaje()
 
+
+# ============================================================
+# CONFIGURACIÓN DEL RESULTADO
+# ============================================================
 
 func configurar(nuevo_resultado: GameManager.ResultadoEncuentro) -> void:
 	resultado = nuevo_resultado
@@ -25,6 +36,16 @@ func configurar(nuevo_resultado: GameManager.ResultadoEncuentro) -> void:
 
 
 func actualizar_mensaje() -> void:
+	panel_recompensas.hide()
+
+	btn_accion.disabled = false
+	btn_accion.visible = (
+		resultado != GameManager.ResultadoEncuentro.VICTORIA)
+
+	# Recuperar la posición original del mensaje.
+	label_mensaje.offset_top = 140.0
+	label_mensaje.offset_bottom = 240.0
+
 	match resultado:
 		GameManager.ResultadoEncuentro.DERROTA:
 			label_mensaje.text = "GAME OVER"
@@ -37,24 +58,95 @@ func actualizar_mensaje() -> void:
 		GameManager.ResultadoEncuentro.VICTORIA:
 			label_mensaje.text = "¡VICTORIA!"
 			label_accion.text = "Continuar"
-	
+
 	_ajustar_tamano_boton()
 
 
-func _on_btn_accion_pressed() -> void:
-	if btn_accion.disabled:
-		return
-	
-	btn_accion.disabled = true
-	accion_solicitada.emit()
+# ============================================================
+# PRESENTACIÓN DE RECOMPENSAS
+# ============================================================
 
+func mostrar_recompensas(
+	cartas: Array[CardData],
+	cambio_disponible: bool,
+	error_confirmacion: bool = false) -> void:
+
+	if resultado != GameManager.ResultadoEncuentro.VICTORIA:
+		return
+
+	# Dejar espacio para las cartas y sus descripciones.
+	label_mensaje.offset_top = 45.0
+	label_mensaje.offset_bottom = 145.0
+
+	if error_confirmacion:
+		label_mensaje.text = "No se pudo confirmar"
+	else:
+		label_mensaje.text = "¡VICTORIA!"
+
+	btn_accion.disabled = true
+	btn_accion.hide()
+
+	panel_recompensas.configurar(
+		cartas,
+		cambio_disponible)
+
+	panel_recompensas.show()
+
+
+func actualizar_disponibilidad_cambio(disponible: bool) -> void:
+	panel_recompensas.actualizar_disponibilidad_cambio(
+		disponible)
+
+
+# ============================================================
+# INTERACCIONES
+# ============================================================
+
+func _on_recompensa_confirmada(carta: CardData) -> void:
+	if resultado != GameManager.ResultadoEncuentro.VICTORIA:
+		return
+
+	if not panel_recompensas.visible:
+		return
+
+	accion_solicitada.emit(carta)
+
+
+func _on_cambio_solicitado() -> void:
+	if resultado != GameManager.ResultadoEncuentro.VICTORIA:
+		return
+
+	if not panel_recompensas.visible:
+		return
+
+	cambio_solicitado.emit()
+
+
+func _on_btn_accion_pressed() -> void:
+	if btn_accion.disabled or not btn_accion.visible:
+		return
+
+	btn_accion.disabled = true
+
+	accion_solicitada.emit(null)
+
+
+# ============================================================
+# RECUPERACIÓN DE ERRORES
+# ============================================================
 
 func mostrar_error_confirmacion() -> void:
+	panel_recompensas.hide()
+
+	label_mensaje.offset_top = 140.0
+	label_mensaje.offset_bottom = 240.0
+
 	label_mensaje.text = "No se pudo confirmar"
 	label_accion.text = "Reintentar"
 
 	_ajustar_tamano_boton()
 
+	btn_accion.show()
 	btn_accion.disabled = false
 
 

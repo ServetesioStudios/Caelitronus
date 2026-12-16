@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://bh6ov3u8dq33j"]
+
+[ext_resource type="Script" uid="uid://blihcwvfxcib7" path="res://Scripts/ui/panel_recompensas.gd" id="1_84kyf"]
+[ext_resource type="Script" uid="uid://b8yohj6agvbay" path="res://Scripts/menus/boton_ui.gd" id="2_ck8vl"]
+
+[node name="PanelRecompensas" type="VBoxContainer" unique_id=1339375511]
+custom_minimum_size = Vector2(760, 0)
+theme_override_constants/separation = 8
+script = ExtResource("1_84kyf")
+
+[node name="Indicacion" type="Label" parent="." unique_id=566938776]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Selecciona una recompensa"
+horizontal_alignment = 1
+
+[node name="Cartas" type="HBoxContainer" parent="." unique_id=977819832]
+layout_mode = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="BtnConfirmar" type="Button" parent="." unique_id=1629489964]
+custom_minimum_size = Vector2(220, 65)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+disabled = true
+text = "Confirmar"
+script = ExtResource("2_ck8vl")
+
+[node name="AccionesSecundarias" type="HBoxContainer" parent="." unique_id=572183592]
+layout_mode = 2
+alignment = 1
+
+[node name="BtnOmitir" type="Button" parent="AccionesSecundarias" unique_id=1952396170]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Omitir recompensa"
+script = ExtResource("2_ck8vl")
+
+[node name="Separador" type="Control" parent="AccionesSecundarias" unique_id=1894343761]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Cambio" type="VBoxContainer" parent="AccionesSecundarias" unique_id=1747870245]
+layout_mode = 2
+
+[node name="BtnCambiar" type="Button" parent="AccionesSecundarias/Cambio" unique_id=784663607]
+layout_mode = 2
+disabled = true
+text = "Cambiar"
+script = ExtResource("2_ck8vl")
+
+[node name="Limite" type="Label" parent="AccionesSecundarias/Cambio" unique_id=753351720]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "1 vez por zona"
+horizontal_alignment = 1
+
+[node name="AvisoCambio" type="ConfirmationDialog" parent="." unique_id=1796029632]
+title = "Cambiar recompensas"
+ok_button_text = "Cambiar"
+dialog_text = "Solo puedes cambiar las recompensas una vez por zona. Las cartas actuales serán reemplazadas por tres opciones diferentes. "
+dialog_autowrap = true
+cancel_button_text = "Cancelar"
