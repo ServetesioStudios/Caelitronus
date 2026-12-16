@@ -739,30 +739,52 @@ func _on_combate_terminado(victoria: bool) -> void:
 
 	pantalla_resultado.configurar(resultado)
 
+	
 	pantalla_resultado.accion_solicitada.connect(
-		_on_resultado_confirmado.bind(resultado),
-		CONNECT_ONE_SHOT
+		_on_resultado_confirmado.bind(
+			resultado,
+			pantalla_resultado)
 	)
 
 
-func _on_resultado_confirmado(
-	resultado: GameManager.ResultadoEncuentro) -> void:
 
-	# Resolver las consecuencias pendientes del encuentro.
-	GameManager.confirmar_resultado_encuentro(resultado)
+
+func _on_resultado_confirmado(
+	resultado: GameManager.ResultadoEncuentro,
+	pantalla_resultado) -> void:
+
+	var confirmado: bool
+
+	# Si la victoria ya fue aplicada, reintentar
+	# únicamente el guardado.
+	if (
+		resultado == GameManager.ResultadoEncuentro.VICTORIA
+		and GameManager.hay_guardado_victoria_pendiente()
+	):
+		confirmado = GameManager.reintentar_guardado_victoria()
+
+	else:
+		# Confirmar el resultado del encuentro.
+		confirmado = GameManager.confirmar_resultado_encuentro(
+			resultado)
+
+	# No abandonar el combate si la confirmación falla.
+	if not confirmado:
+		if is_instance_valid(pantalla_resultado):
+			pantalla_resultado.mostrar_error_confirmacion()
+
+		return
 
 	# Coordinar la transición correspondiente.
 	match resultado:
 		GameManager.ResultadoEncuentro.VICTORIA:
 			SceneManager.change_scene(
-				SceneManager.SceneID.ZONA_EIRENE
-			)
+				SceneManager.SceneID.ZONA_EIRENE)
 
 		GameManager.ResultadoEncuentro.DERROTA, \
 		GameManager.ResultadoEncuentro.FIN_DEMO:
 			SceneManager.change_scene(
-				SceneManager.SceneID.MENU_PRINCIPAL
-			)
+				SceneManager.SceneID.MENU_PRINCIPAL)
 
 
 func _exit_tree() -> void:

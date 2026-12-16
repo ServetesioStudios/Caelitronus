@@ -3,7 +3,33 @@ class_name EstadoExpedicion
 
 var enemigos_por_zona: Dictionary = {}
 var jefes_derrotados_por_zona: Dictionary = {}
+var cambios_recompensa_por_zona: Dictionary = {}
 
+
+
+# ============================================================
+# CAMBIOS DE RECOMPENSA
+# ============================================================
+
+func puede_cambiar_recompensa(zona_id: String) -> bool:
+	if zona_id.strip_edges().is_empty():
+		return false
+
+	if not zona_generada(zona_id):
+		return false
+
+	return not cambios_recompensa_por_zona.get(zona_id, false)
+
+
+func registrar_cambio_recompensa(zona_id: String) -> bool:
+	if not puede_cambiar_recompensa(zona_id):
+		return false
+
+	cambios_recompensa_por_zona[zona_id] = true
+
+	return true
+
+# ============================================================
 
 
 func guardar_enemigos(zona_id: String, enemigos: Array) -> void:
@@ -16,6 +42,27 @@ func obtener_enemigos(zona_id: String) -> Array:
 
 func zona_generada(zona_id: String) -> bool:
 	return enemigos_por_zona.has(zona_id)
+
+
+
+func enemigo_pendiente(
+	zona_id: String,
+	enemigo_id: String) -> bool:
+
+	if zona_id.strip_edges().is_empty():
+		return false
+
+	if enemigo_id.strip_edges().is_empty():
+		return false
+
+	if not zona_generada(zona_id):
+		return false
+
+	for enemigo in enemigos_por_zona[zona_id]:
+		if enemigo.get("id", "") == enemigo_id:
+			return not enemigo.get("derrotado", false)
+
+	return false
 
 
 func marcar_enemigo_derrotado(zona_id: String, enemigo_id: String) -> bool:
@@ -102,7 +149,8 @@ func crear_datos_guardado() -> ExpedicionSaveData:
 		datos_guardado.enemigos_por_zona[zona_id] = enemigos_serializados
 
 	datos_guardado.jefes_derrotados_por_zona = jefes_derrotados_por_zona.duplicate(true)
-
+	datos_guardado.cambios_recompensa_por_zona = cambios_recompensa_por_zona.duplicate(true)
+	
 	return datos_guardado
 	
 	
@@ -135,8 +183,10 @@ func cargar_datos_guardado(datos: ExpedicionSaveData) -> bool:
 
 	enemigos_por_zona = enemigos_restaurados
 	jefes_derrotados_por_zona = datos.jefes_derrotados_por_zona.duplicate(true)
+	cambios_recompensa_por_zona = datos.cambios_recompensa_por_zona.duplicate(true)
 
 	return true
+
 	
 	
 func cantidad_enemigos(zona_id: String) -> int:

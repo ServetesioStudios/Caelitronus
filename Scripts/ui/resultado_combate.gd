@@ -42,8 +42,20 @@ func actualizar_mensaje() -> void:
 
 
 func _on_btn_accion_pressed() -> void:
+	if btn_accion.disabled:
+		return
+	
 	btn_accion.disabled = true
 	accion_solicitada.emit()
+
+
+func mostrar_error_confirmacion() -> void:
+	label_mensaje.text = "No se pudo confirmar"
+	label_accion.text = "Reintentar"
+
+	_ajustar_tamano_boton()
+
+	btn_accion.disabled = false
 
 
 func _ajustar_tamano_boton() -> void:

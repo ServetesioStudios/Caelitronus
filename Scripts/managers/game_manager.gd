@@ -33,7 +33,6 @@ var estado_expedicion: EstadoExpedicion = EstadoExpedicion.new()
 
 
 # DATOS DEL ENCUENTRO ACTUAL
-
 var enemy_data_encuentro: EnemyData = null
 var zona_id_encuentro: String = ""
 var enemigo_id_encuentro: String = ""
@@ -41,9 +40,21 @@ var posicion_jugador_encuentro: Vector2 = Vector2.ZERO
 var tipo_encuentro: TipoEncuentro = TipoEncuentro.NORMAL
 
 
+# DATOS DE LA VICTORIA PENDIENTE
+var _vida_maxima_victoria: int = 0
+var _victoria_aplicada: bool = false
+
+
+# DATOS DE LA RECOMPENSA PENDIENTE
+var _recompensa_pendiente: bool = false
+var _opciones_recompensa: Array[CardData] = []
+
+var _reward_pool: CardRewardPool = CardRewardPool.new()
+
+
+
 func _ready() -> void:
 	MusicManager.play_menu()
-
 
 # ESTADÍSTICAS DEL CAELIUS
 func get_stats_for(tipo: TipoCaelius) -> Stats:
@@ -201,7 +212,6 @@ func borrar_partida() -> void:
 	estado_expedicion = EstadoExpedicion.new()
 	limpiar_encuentro()
 
-# MAZO INICIAL
 
 # MAZO INICIAL
 func crear_mazo_inicial(tipo: TipoCaelius) -> Array[CardData]:
@@ -244,6 +254,193 @@ func tiene_mazo_valido() -> bool:
 	return _mazo_valido(player_data.deck)
 
 
+
+
+# ============================================================
+# GESTIÓN DE RECOMPENSAS
+# ============================================================
+	
+func generar_recompensa_pendiente() -> bool:
+	# No generar nuevamente una recompensa existente.
+	if _recompensa_pendiente:
+		return false
+
+	# Validar la partida y el encuentro.
+	if not tiene_mazo_valido():
+		return false
+
+	if estado_expedicion == null:
+		return false
+
+	if enemy_data_encuentro == null:
+		return false
+
+	if tipo_encuentro != TipoEncuentro.NORMAL:
+		return false
+
+	if zona_id_encuentro.is_empty() or enemigo_id_encuentro.is_empty():
+		return false
+
+	if not estado_expedicion.enemigo_pendiente(
+		zona_id_encuentro,
+		enemigo_id_encuentro):
+		return false
+
+	# Cargar el catálogo de cartas normales.
+	_reward_pool.cargar_catalogo(
+		CardRewardPool.RUTA_CARTAS_NORMALES)
+
+	# Generar y conservar las opciones.
+	_opciones_recompensa = _reward_pool.generar_opciones()
+	_recompensa_pendiente = true
+
+	return true
+
+
+func hay_recompensa_pendiente() -> bool:
+	return _recompensa_pendiente
+
+
+func obtener_opciones_recompensa() -> Array[CardData]:
+	return _opciones_recompensa.duplicate()
+
+
+func puede_cambiar_recompensa() -> bool:
+	if _victoria_aplicada:
+		return false
+	
+	if not hay_recompensa_pendiente():
+		return false
+
+	if estado_expedicion == null:
+		return false
+
+	if not estado_expedicion.puede_cambiar_recompensa(
+		zona_id_encuentro):
+		return false
+
+	return _reward_pool.puede_cambiar_recompensa(
+		_opciones_recompensa)
+
+
+func cambiar_recompensa() -> bool:
+	if not puede_cambiar_recompensa():
+		return false
+
+	var nuevas_opciones := _reward_pool.generar_cambio(
+		_opciones_recompensa)
+
+	# No consumir el cambio si no se generaron las alternativas.
+	if nuevas_opciones.size() != CardRewardPool.CANTIDAD_OPCIONES:
+		return false
+
+	# Registrar el consumo del cambio de la zona.
+	if not estado_expedicion.registrar_cambio_recompensa(
+		zona_id_encuentro):
+		return false
+
+	_opciones_recompensa = nuevas_opciones
+
+	return true
+
+
+func _limpiar_recompensa() -> void:
+	_recompensa_pendiente = false
+	_opciones_recompensa.clear()
+	_reward_pool.cartas.clear()
+
+
+func _preparar_victoria_normal(vida_maxima: int) -> bool:
+	if vida_maxima <= 0:
+		return false
+
+	if not generar_recompensa_pendiente():
+		return false
+
+	_vida_maxima_victoria = vida_maxima
+
+	return true
+
+
+func _aplicar_victoria_pendiente(carta: CardData = null) -> bool:
+	# No aplicar dos veces las consecuencias de la victoria.
+	if _victoria_aplicada:
+		return false
+
+	if not hay_recompensa_pendiente():
+		return false
+
+	if _vida_maxima_victoria <= 0:
+		return false
+
+	if not tiene_mazo_valido():
+		return false
+
+	if estado_expedicion == null:
+		return false
+
+	if tipo_encuentro != TipoEncuentro.NORMAL:
+		return false
+
+	# Validar que el enemigo todavía esté pendiente.
+	if not estado_expedicion.enemigo_pendiente(
+		zona_id_encuentro,
+		enemigo_id_encuentro):
+		return false
+
+	# Solo se puede aceptar una de las cartas ofrecidas.
+	if carta != null and not _opciones_recompensa.has(carta):
+		return false
+
+	# Registrar al enemigo derrotado.
+	if not estado_expedicion.marcar_enemigo_derrotado(
+		zona_id_encuentro,
+		enemigo_id_encuentro):
+		return false
+
+	# Añadir la recompensa al mazo persistente.
+	if carta != null:
+		player_data.deck.append(carta)
+
+	# Restaurar la vida persistente del jugador.
+	player_data.hp_actual = _vida_maxima_victoria
+
+	# Las consecuencias ya fueron aplicadas.
+	_victoria_aplicada = true
+
+	return true
+
+
+func confirmar_victoria_pendiente(carta: CardData = null) -> bool:
+	if not _aplicar_victoria_pendiente(carta):
+		return false
+
+	return reintentar_guardado_victoria()
+
+
+func hay_guardado_victoria_pendiente() -> bool:
+	return _victoria_aplicada and _recompensa_pendiente
+
+
+func reintentar_guardado_victoria() -> bool:
+	# Solo guardar una victoria previamente aplicada.
+	if not hay_guardado_victoria_pendiente():
+		return false
+
+	# Guardar los datos persistentes del jugador.
+	if not guardar_partida():
+		return false
+
+	# Guardar el progreso de la expedición.
+	if not guardar_expedicion():
+		return false
+
+	# Ambos guardados se completaron correctamente.
+	_limpiar_recompensa()
+
+	return true
+
+
 # GESTIÓN DE ENCUENTROS
 func preparar_encuentro(
 	datos: EnemyData,
@@ -267,14 +464,19 @@ func preparar_encuentro(
 
 
 func limpiar_encuentro() -> void:
+	_limpiar_recompensa()
+
+	_vida_maxima_victoria = 0
+	_victoria_aplicada = false
+
 	enemy_data_encuentro = null
 	zona_id_encuentro = ""
 	enemigo_id_encuentro = ""
 	posicion_jugador_encuentro = Vector2.ZERO
 	tipo_encuentro = TipoEncuentro.NORMAL
 
-# RESOLUCIÓN DE ENCUENTROS
 
+# RESOLUCIÓN DE ENCUENTROS
 func resolver_resultado_combate(
 	victoria: bool,
 	vida_maxima: int) -> ResultadoEncuentro:
@@ -302,22 +504,16 @@ func resolver_resultado_combate(
 
 	match tipo_encuentro:
 		TipoEncuentro.NORMAL:
-			var registrado := estado_expedicion.marcar_enemigo_derrotado(
-				zona_id_encuentro,
-				enemigo_id_encuentro
-			)
-
-			if not registrado:
-				push_error("GameManager: no se pudo registrar al enemigo derrotado.")
+			if not _preparar_victoria_normal(vida_maxima):
+				push_error("GameManager: no se pudo preparar la victoria.")
 				return ResultadoEncuentro.ERROR
 
-			resultado = ResultadoEncuentro.VICTORIA
+			return ResultadoEncuentro.VICTORIA
 
 		TipoEncuentro.JEFE:
 			estado_expedicion.marcar_jefe_derrotado(
 				zona_id_encuentro,
-				enemigo_id_encuentro
-			)
+				enemigo_id_encuentro)
 
 			resultado = ResultadoEncuentro.FIN_DEMO
 
@@ -337,13 +533,16 @@ func resolver_resultado_combate(
 	return resultado
 
 
+
 func confirmar_resultado_encuentro(
-	resultado: ResultadoEncuentro) -> void:
+	resultado: ResultadoEncuentro,
+	carta: CardData = null) -> bool:
 
 	match resultado:
 		ResultadoEncuentro.VICTORIA:
-			# Conservar los datos del encuentro hasta regresar al mapa.
-			pass
+			# Confirmar la recompensa y guardar la victoria.
+			# Conservar el encuentro hasta regresar al mapa.
+			return confirmar_victoria_pendiente(carta)
 
 		ResultadoEncuentro.DERROTA:
 			# Reintentar el borrado únicamente si quedaron datos.
@@ -351,11 +550,15 @@ func confirmar_resultado_encuentro(
 				borrar_partida()
 
 			limpiar_encuentro()
+			return true
 
 		ResultadoEncuentro.FIN_DEMO:
 			# Eliminar la partida al confirmar el final de la demo.
 			borrar_partida()
 			limpiar_encuentro()
+			return true
+
+	return false
 
 
 func guardar_expedicion() -> bool:

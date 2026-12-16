@@ -589,6 +589,7 @@ func test_rechazar_version_invalida_de_expedicion() -> void:
 # RESULTADOS DEL COMBATE
 # ============================================================
 
+
 func test_victoria_conserva_progreso_y_restaura_vida() -> void:
 	_iniciar_partida_completa()
 	_registrar_enemigo()
@@ -596,38 +597,76 @@ func test_victoria_conserva_progreso_y_restaura_vida() -> void:
 	gestor.player_data.hp_actual = 10
 
 	var mazo_original := _obtener_rutas_mazo(
-		gestor.player_data.deck
-	)
+		gestor.player_data.deck)
 
 	var id_original: String = gestor.player_data.run_id
 
+	# Guardar el estado anterior a la victoria.
+	assert_bool(gestor.guardar_partida()).is_true()
+	assert_bool(gestor.guardar_expedicion()).is_true()
+
+	var ruta_jugador := gestor._ruta_guardado_jugador()
+	var ruta_expedicion := gestor._ruta_guardado_expedicion()
+
+	var hash_jugador := FileAccess.get_sha256(ruta_jugador)
+	var hash_expedicion := FileAccess.get_sha256(ruta_expedicion)
+
 	var resultado := gestor.resolver_resultado_combate(
-		true, 50
-	)
+		true, 50)
 
 	assert_int(resultado).is_equal(
-		GameManager.ResultadoEncuentro.VICTORIA
-	)
+		GameManager.ResultadoEncuentro.VICTORIA)
+
+	# La victoria debe permanecer pendiente.
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_true()
+
+	assert_int(gestor.player_data.hp_actual).is_equal(10)
+
+	assert_int(
+		gestor.estado_expedicion.cantidad_enemigos_derrotados(
+			"zona_prueba")
+	).is_equal(0)
+
+	# Los archivos todavía no deben modificarse.
+	assert_str(
+		FileAccess.get_sha256(ruta_jugador)
+	).is_equal(hash_jugador)
+
+	assert_str(
+		FileAccess.get_sha256(ruta_expedicion)
+	).is_equal(hash_expedicion)
+
+	# Confirmar la victoria sin elegir una recompensa.
+	assert_bool(
+		gestor.confirmar_resultado_encuentro(resultado)
+	).is_true()
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_false()
 
 	assert_int(gestor.player_data.hp_actual).is_equal(50)
 
 	assert_int(
 		gestor.estado_expedicion.cantidad_enemigos_derrotados(
-			"zona_prueba"
-		)
+			"zona_prueba")
 	).is_equal(1)
 
 	assert_bool(
 		gestor.hay_partida_guardada_valida()
 	).is_true()
 
-	gestor.confirmar_resultado_encuentro(resultado)
-
 	# La victoria normal conserva el encuentro hasta
 	# que el jugador regrese al mapa.
 	assert_str(
 		gestor.enemigo_id_encuentro
 	).is_equal("lazaro_01")
+
+	assert_vector(
+		gestor.posicion_jugador_encuentro
+	).is_equal(Vector2(50, 100))
 
 	# Recuperar el progreso desde los archivos.
 	gestor.player_data = null
@@ -646,8 +685,7 @@ func test_victoria_conserva_progreso_y_restaura_vida() -> void:
 	).is_equal(mazo_original)
 
 	var enemigos := gestor.estado_expedicion.obtener_enemigos(
-		"zona_prueba"
-	)
+		"zona_prueba")
 
 	assert_array(enemigos).has_size(1)
 
@@ -758,3 +796,1059 @@ func test_borrar_partida_es_idempotente() -> void:
 
 	assert_object(gestor.player_data).is_null()
 	assert_object(gestor.estado_expedicion).is_not_null()
+	
+
+# ============================================================
+# PERSISTENCIA DE CAMBIOS DE RECOMPENSA
+# ============================================================
+
+func test_guardar_y_recuperar_cambio_recompensa() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor.estado_expedicion.registrar_cambio_recompensa(
+			"zona_prueba")
+	).is_true()
+
+	assert_bool(
+		gestor.guardar_expedicion()
+	).is_true()
+
+	# Eliminar el estado de expedición de memoria.
+	gestor.estado_expedicion = EstadoExpedicion.new()
+
+	# Recuperar la partida desde los archivos.
+	assert_bool(gestor.cargar_partida()).is_true()
+
+	assert_bool(
+		gestor.estado_expedicion.puede_cambiar_recompensa(
+			"zona_prueba")
+	).is_false()
+
+	# Cargar la partida no permite utilizar otro cambio.
+	assert_bool(
+		gestor.estado_expedicion.registrar_cambio_recompensa(
+			"zona_prueba")
+	).is_false()
+
+
+func test_nueva_partida_restablece_cambios_recompensa() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor.estado_expedicion.registrar_cambio_recompensa(
+			"zona_prueba")
+	).is_true()
+
+	assert_bool(
+		gestor.guardar_expedicion()
+	).is_true()
+
+	# Iniciar una nueva run.
+	assert_bool(
+		gestor.iniciar_nueva_partida(
+			GameManager.TipoCaelius.IRA)
+	).is_true()
+
+	_registrar_enemigo()
+
+	# La nueva partida recupera su oportunidad de cambio.
+	assert_bool(
+		gestor.estado_expedicion.puede_cambiar_recompensa(
+			"zona_prueba")
+	).is_true()
+
+
+
+# ============================================================
+# RECOMPENSAS PENDIENTES
+# ============================================================
+
+func test_generar_recompensa_pendiente_normal() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor.generar_recompensa_pendiente()
+	).is_true()
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_true()
+
+	var opciones := gestor.obtener_opciones_recompensa()
+
+	assert_int(opciones.size()).is_equal(3)
+	
+	if opciones.size() != 3:
+		return
+
+	# Las opciones deben ser diferentes.
+	assert_bool(opciones[0] != opciones[1]).is_true()
+	assert_bool(opciones[0] != opciones[2]).is_true()
+	assert_bool(opciones[1] != opciones[2]).is_true()
+
+
+func test_rechazar_recompensa_sin_encuentro() -> void:
+	_iniciar_partida_completa()
+
+	assert_bool(
+		gestor.generar_recompensa_pendiente()
+	).is_false()
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_false()
+
+
+func test_rechazar_recompensa_de_jefe() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	gestor.preparar_encuentro(
+		PADRE_ESPINA,
+		"zona_prueba",
+		"jefe_01",
+		Vector2.ZERO,
+		GameManager.TipoEncuentro.JEFE
+	)
+
+	assert_bool(
+		gestor.generar_recompensa_pendiente()
+	).is_false()
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_false()
+
+
+func test_no_regenerar_recompensa_pendiente() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor.generar_recompensa_pendiente()
+	).is_true()
+
+	var opciones_originales := gestor.obtener_opciones_recompensa()
+
+	assert_bool(
+		gestor.generar_recompensa_pendiente()
+	).is_false()
+
+	assert_array(
+		gestor.obtener_opciones_recompensa()
+	).is_equal(opciones_originales)
+
+
+func test_opciones_recompensa_independientes() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor.generar_recompensa_pendiente()
+	).is_true()
+
+	var opciones := gestor.obtener_opciones_recompensa()
+
+	opciones.clear()
+
+	assert_int(
+		gestor.obtener_opciones_recompensa().size()
+	).is_equal(3)
+
+
+func test_cambiar_recompensa_pendiente() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor.generar_recompensa_pendiente()
+	).is_true()
+
+	var anteriores := gestor.obtener_opciones_recompensa()
+
+	assert_bool(
+		gestor.puede_cambiar_recompensa()
+	).is_true()
+
+	assert_bool(
+		gestor.cambiar_recompensa()
+	).is_true()
+
+	var nuevas := gestor.obtener_opciones_recompensa()
+
+	assert_int(nuevas.size()).is_equal(3)
+
+	for carta in nuevas:
+		assert_bool(anteriores.has(carta)).is_false()
+
+	assert_bool(
+		gestor.estado_expedicion.puede_cambiar_recompensa(
+			"zona_prueba")
+	).is_false()
+
+	assert_bool(
+		gestor.puede_cambiar_recompensa()
+	).is_false()
+
+	assert_bool(
+		gestor.cambiar_recompensa()
+	).is_false()
+
+	# Un cambio rechazado no modifica las opciones.
+	assert_array(
+		gestor.obtener_opciones_recompensa()
+	).is_equal(nuevas)
+
+
+func test_rechazar_cambio_sin_recompensa_pendiente() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor.puede_cambiar_recompensa()
+	).is_false()
+
+	assert_bool(
+		gestor.cambiar_recompensa()
+	).is_false()
+
+	# No consumir el cambio de la zona.
+	assert_bool(
+		gestor.estado_expedicion.puede_cambiar_recompensa(
+			"zona_prueba")
+	).is_true()
+
+
+func test_limpiar_recompensa_con_encuentro() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor.generar_recompensa_pendiente()
+	).is_true()
+
+	gestor.limpiar_encuentro()
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_false()
+
+	assert_int(
+		gestor.obtener_opciones_recompensa().size()
+	).is_equal(0)
+
+
+func test_generar_recompensa_no_modifica_mazo() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	var mazo_original := gestor.player_data.deck.duplicate()
+
+	assert_bool(
+		gestor.generar_recompensa_pendiente()
+	).is_true()
+
+	assert_bool(
+		gestor.cambiar_recompensa()
+	).is_true()
+
+	assert_array(
+		gestor.player_data.deck
+	).is_equal(mazo_original)
+
+
+
+# ============================================================
+# PREPARACIÓN DE LA VICTORIA PENDIENTE
+# ============================================================
+
+func test_preparar_victoria_sin_guardar() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	gestor.player_data.hp_actual = 10
+
+	assert_bool(gestor.guardar_partida()).is_true()
+	assert_bool(gestor.guardar_expedicion()).is_true()
+
+	var mazo_original := gestor.player_data.deck.duplicate()
+
+	var ruta_jugador := gestor._ruta_guardado_jugador()
+	var ruta_expedicion := gestor._ruta_guardado_expedicion()
+
+	var hash_jugador := FileAccess.get_sha256(ruta_jugador)
+	var hash_expedicion := FileAccess.get_sha256(ruta_expedicion)
+
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_true()
+
+	assert_int(
+		gestor.obtener_opciones_recompensa().size()
+	).is_equal(3)
+
+	assert_int(
+		gestor._vida_maxima_victoria
+	).is_equal(50)
+
+	# La victoria todavía no modifica el progreso.
+	assert_int(gestor.player_data.hp_actual).is_equal(10)
+
+	assert_array(
+		gestor.player_data.deck
+	).is_equal(mazo_original)
+
+	assert_int(
+		gestor.estado_expedicion.cantidad_enemigos_derrotados(
+			"zona_prueba")
+	).is_equal(0)
+
+	# Ninguno de los archivos debe modificarse.
+	assert_str(
+		FileAccess.get_sha256(ruta_jugador)
+	).is_equal(hash_jugador)
+
+	assert_str(
+		FileAccess.get_sha256(ruta_expedicion)
+	).is_equal(hash_expedicion)
+
+
+func test_rechazar_recompensa_enemigo_no_registrado() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	gestor.preparar_encuentro(
+		LAZARO,
+		"zona_prueba",
+		"enemigo_inexistente",
+		Vector2.ZERO,
+		GameManager.TipoEncuentro.NORMAL
+	)
+
+	assert_bool(
+		gestor.generar_recompensa_pendiente()
+	).is_false()
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_false()
+
+
+func test_rechazar_recompensa_enemigo_derrotado() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor.estado_expedicion.marcar_enemigo_derrotado(
+			"zona_prueba",
+			"lazaro_01")
+	).is_true()
+
+	assert_bool(
+		gestor.generar_recompensa_pendiente()
+	).is_false()
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_false()
+
+
+func test_rechazar_victoria_vida_invalida() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor._preparar_victoria_normal(0)
+	).is_false()
+
+	assert_bool(
+		gestor._preparar_victoria_normal(-10)
+	).is_false()
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_false()
+
+	assert_int(
+		gestor._vida_maxima_victoria
+	).is_equal(0)
+
+
+func test_preparar_victoria_una_sola_vez() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	var opciones := gestor.obtener_opciones_recompensa()
+
+	assert_bool(
+		gestor._preparar_victoria_normal(100)
+	).is_false()
+
+	# Una segunda solicitud no modifica los datos.
+	assert_int(
+		gestor._vida_maxima_victoria
+	).is_equal(50)
+
+	assert_array(
+		gestor.obtener_opciones_recompensa()
+	).is_equal(opciones)
+
+
+func test_limpiar_vida_victoria_pendiente() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	assert_int(
+		gestor._vida_maxima_victoria
+	).is_equal(50)
+
+	gestor.limpiar_encuentro()
+
+	assert_int(
+		gestor._vida_maxima_victoria
+	).is_equal(0)
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_false()
+
+
+# ============================================================
+# APLICACIÓN DE LA VICTORIA PENDIENTE
+# ============================================================
+
+func test_aplicar_victoria_con_recompensa() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	gestor.player_data.hp_actual = 10
+
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	var carta := gestor.obtener_opciones_recompensa()[0]
+	var cantidad_original := gestor.player_data.deck.size()
+	var copias_originales := gestor.player_data.deck.count(carta)
+
+	assert_bool(
+		gestor._aplicar_victoria_pendiente(carta)
+	).is_true()
+
+	assert_int(
+		gestor.player_data.deck.size()
+	).is_equal(cantidad_original + 1)
+
+	assert_int(
+		gestor.player_data.deck.count(carta)
+	).is_equal(copias_originales + 1)
+
+	assert_int(gestor.player_data.hp_actual).is_equal(50)
+
+	assert_int(
+		gestor.estado_expedicion.cantidad_enemigos_derrotados(
+			"zona_prueba")
+	).is_equal(1)
+
+	assert_bool(gestor._victoria_aplicada).is_true()
+
+
+func test_aplicar_victoria_omitiendo_recompensa() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	gestor.player_data.hp_actual = 10
+
+	var mazo_original := gestor.player_data.deck.duplicate()
+
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	assert_bool(
+		gestor._aplicar_victoria_pendiente()
+	).is_true()
+
+	assert_array(
+		gestor.player_data.deck
+	).is_equal(mazo_original)
+
+	assert_int(gestor.player_data.hp_actual).is_equal(50)
+
+	assert_int(
+		gestor.estado_expedicion.cantidad_enemigos_derrotados(
+			"zona_prueba")
+	).is_equal(1)
+
+	assert_bool(gestor._victoria_aplicada).is_true()
+
+
+func test_rechazar_carta_no_ofrecida() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	gestor.player_data.hp_actual = 10
+
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	var carta_externa := CardData.new()
+	var mazo_original := gestor.player_data.deck.duplicate()
+	var opciones_originales := gestor.obtener_opciones_recompensa()
+
+	assert_bool(
+		gestor._aplicar_victoria_pendiente(carta_externa)
+	).is_false()
+
+	assert_array(
+		gestor.player_data.deck
+	).is_equal(mazo_original)
+
+	assert_array(
+		gestor.obtener_opciones_recompensa()
+	).is_equal(opciones_originales)
+
+	assert_int(gestor.player_data.hp_actual).is_equal(10)
+
+	assert_int(
+		gestor.estado_expedicion.cantidad_enemigos_derrotados(
+			"zona_prueba")
+	).is_equal(0)
+
+	assert_bool(gestor._victoria_aplicada).is_false()
+
+
+func test_no_aplicar_victoria_dos_veces() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	var carta := gestor.obtener_opciones_recompensa()[0]
+
+	assert_bool(
+		gestor._aplicar_victoria_pendiente(carta)
+	).is_true()
+
+	var mazo_resultante := gestor.player_data.deck.duplicate()
+
+	assert_bool(
+		gestor._aplicar_victoria_pendiente(carta)
+	).is_false()
+
+	assert_array(
+		gestor.player_data.deck
+	).is_equal(mazo_resultante)
+
+
+func test_rechazar_aplicacion_sin_victoria_pendiente() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor._aplicar_victoria_pendiente()
+	).is_false()
+
+	# Generar opciones no es suficiente para aplicar
+	# las consecuencias de una victoria.
+	assert_bool(
+		gestor.generar_recompensa_pendiente()
+	).is_true()
+
+	assert_bool(
+		gestor._aplicar_victoria_pendiente()
+	).is_false()
+
+	assert_int(
+		gestor.estado_expedicion.cantidad_enemigos_derrotados(
+			"zona_prueba")
+	).is_equal(0)
+
+	assert_bool(gestor._victoria_aplicada).is_false()
+
+
+func test_bloquear_cambio_despues_de_aplicar_victoria() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	assert_bool(
+		gestor._aplicar_victoria_pendiente()
+	).is_true()
+
+	assert_bool(
+		gestor.puede_cambiar_recompensa()
+	).is_false()
+
+	assert_bool(
+		gestor.cambiar_recompensa()
+	).is_false()
+
+	# No consumir la oportunidad de cambio de la zona.
+	assert_bool(
+		gestor.estado_expedicion.puede_cambiar_recompensa(
+			"zona_prueba")
+	).is_true()
+
+
+func test_limpiar_estado_victoria_aplicada() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	assert_bool(
+		gestor._aplicar_victoria_pendiente()
+	).is_true()
+
+	assert_bool(gestor._victoria_aplicada).is_true()
+
+	gestor.limpiar_encuentro()
+
+	assert_bool(gestor._victoria_aplicada).is_false()
+
+	assert_int(
+		gestor._vida_maxima_victoria
+	).is_equal(0)
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_false()
+
+
+
+# ============================================================
+# CONFIRMACIÓN Y GUARDADO DE LA VICTORIA
+# ============================================================
+
+func test_confirmar_victoria_guarda_recompensa() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	gestor.player_data.hp_actual = 10
+
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	# Cambiar las opciones antes de elegir.
+	assert_bool(gestor.cambiar_recompensa()).is_true()
+
+	var carta := gestor.obtener_opciones_recompensa()[0]
+
+	var mazo_esperado := _obtener_rutas_mazo(
+		gestor.player_data.deck)
+
+	mazo_esperado.append(carta.resource_path)
+
+	assert_bool(
+		gestor.confirmar_victoria_pendiente(carta)
+	).is_true()
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_false()
+
+	assert_bool(
+		gestor.hay_guardado_victoria_pendiente()
+	).is_false()
+
+	assert_bool(gestor._victoria_aplicada).is_true()
+
+	# Conservar el encuentro para regresar al mapa.
+	assert_str(
+		gestor.enemigo_id_encuentro
+	).is_equal("lazaro_01")
+
+	# No permitir una segunda confirmación.
+	assert_bool(
+		gestor.confirmar_victoria_pendiente(carta)
+	).is_false()
+
+	assert_bool(
+		gestor.reintentar_guardado_victoria()
+	).is_false()
+
+	# Recuperar los datos desde los archivos.
+	assert_bool(gestor.cargar_partida()).is_true()
+
+	assert_array(
+		_obtener_rutas_mazo(gestor.player_data.deck)
+	).is_equal(mazo_esperado)
+
+	assert_int(gestor.player_data.hp_actual).is_equal(50)
+
+	assert_int(
+		gestor.estado_expedicion.cantidad_enemigos_derrotados(
+			"zona_prueba")
+	).is_equal(1)
+
+	# El cambio de recompensa también debe persistir.
+	assert_bool(
+		gestor.estado_expedicion.puede_cambiar_recompensa(
+			"zona_prueba")
+	).is_false()
+
+
+func test_confirmar_victoria_sin_carta() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	var mazo_original := _obtener_rutas_mazo(
+		gestor.player_data.deck)
+
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	assert_bool(
+		gestor.confirmar_victoria_pendiente()
+	).is_true()
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_false()
+
+	assert_bool(gestor.cargar_partida()).is_true()
+
+	assert_array(
+		_obtener_rutas_mazo(gestor.player_data.deck)
+	).is_equal(mazo_original)
+
+	assert_int(gestor.player_data.hp_actual).is_equal(50)
+
+	assert_int(
+		gestor.estado_expedicion.cantidad_enemigos_derrotados(
+			"zona_prueba")
+	).is_equal(1)
+
+
+func test_rechazar_confirmacion_carta_no_ofrecida() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	var carta_externa := CardData.new()
+
+	var intentos_jugador := gestor.intentos_guardado_jugador
+	var intentos_expedicion := gestor.intentos_guardado_expedicion
+
+	assert_bool(
+		gestor.confirmar_victoria_pendiente(carta_externa)
+	).is_false()
+
+	assert_bool(gestor._victoria_aplicada).is_false()
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_true()
+
+	assert_int(
+		gestor.intentos_guardado_jugador
+	).is_equal(intentos_jugador)
+
+	assert_int(
+		gestor.intentos_guardado_expedicion
+	).is_equal(intentos_expedicion)
+
+
+func test_reintentar_fallo_guardado_jugador() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	var carta := gestor.obtener_opciones_recompensa()[0]
+	var cantidad_original := gestor.player_data.deck.size()
+
+	var intentos_expedicion := gestor.intentos_guardado_expedicion
+
+	gestor.fallar_guardado_jugador = true
+
+	assert_bool(
+		gestor.confirmar_victoria_pendiente(carta)
+	).is_false()
+
+	# La victoria se aplicó, pero todavía no se guardó.
+	assert_bool(gestor._victoria_aplicada).is_true()
+
+	assert_bool(
+		gestor.hay_guardado_victoria_pendiente()
+	).is_true()
+
+	assert_int(
+		gestor.player_data.deck.size()
+	).is_equal(cantidad_original + 1)
+
+	# No intentar guardar la expedición si falla el jugador.
+	assert_int(
+		gestor.intentos_guardado_expedicion
+	).is_equal(intentos_expedicion)
+
+	# Resolver el fallo y reintentar.
+	gestor.fallar_guardado_jugador = false
+
+	assert_bool(
+		gestor.reintentar_guardado_victoria()
+	).is_true()
+
+	assert_bool(
+		gestor.hay_guardado_victoria_pendiente()
+	).is_false()
+
+	assert_bool(gestor.cargar_partida()).is_true()
+
+	assert_int(
+		gestor.player_data.deck.size()
+	).is_equal(cantidad_original + 1)
+
+	assert_int(
+		gestor.estado_expedicion.cantidad_enemigos_derrotados(
+			"zona_prueba")
+	).is_equal(1)
+
+
+func test_reintentar_fallo_guardado_expedicion() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	var carta := gestor.obtener_opciones_recompensa()[0]
+
+	var cantidad_original := gestor.player_data.deck.size()
+	var copias_originales := gestor.player_data.deck.count(carta)
+
+	gestor.fallar_guardado_expedicion = true
+
+	assert_bool(
+		gestor.confirmar_victoria_pendiente(carta)
+	).is_false()
+
+	assert_bool(gestor._victoria_aplicada).is_true()
+
+	assert_bool(
+		gestor.hay_guardado_victoria_pendiente()
+	).is_true()
+
+	# No permitir elegir otra recompensa.
+	assert_bool(
+		gestor.confirmar_victoria_pendiente()
+	).is_false()
+
+	assert_bool(gestor.cambiar_recompensa()).is_false()
+
+	# Un segundo fallo tampoco debe duplicar la carta.
+	assert_bool(
+		gestor.reintentar_guardado_victoria()
+	).is_false()
+
+	assert_int(
+		gestor.player_data.deck.count(carta)
+	).is_equal(copias_originales + 1)
+
+	# Resolver el fallo y guardar nuevamente.
+	gestor.fallar_guardado_expedicion = false
+
+	assert_bool(
+		gestor.reintentar_guardado_victoria()
+	).is_true()
+
+	assert_bool(
+		gestor.hay_guardado_victoria_pendiente()
+	).is_false()
+
+	assert_bool(gestor.cargar_partida()).is_true()
+
+	assert_int(
+		gestor.player_data.deck.size()
+	).is_equal(cantidad_original + 1)
+
+	assert_int(
+		gestor.estado_expedicion.cantidad_enemigos_derrotados(
+			"zona_prueba")
+	).is_equal(1)
+
+
+func test_rechazar_guardado_sin_victoria_pendiente() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	var intentos_jugador := gestor.intentos_guardado_jugador
+	var intentos_expedicion := gestor.intentos_guardado_expedicion
+
+	assert_bool(
+		gestor.confirmar_victoria_pendiente()
+	).is_false()
+
+	assert_bool(
+		gestor.reintentar_guardado_victoria()
+	).is_false()
+
+	# Preparar una victoria no significa haberla confirmado.
+	assert_bool(
+		gestor._preparar_victoria_normal(50)
+	).is_true()
+
+	assert_bool(
+		gestor.reintentar_guardado_victoria()
+	).is_false()
+
+	assert_int(
+		gestor.intentos_guardado_jugador
+	).is_equal(intentos_jugador)
+
+	assert_int(
+		gestor.intentos_guardado_expedicion
+	).is_equal(intentos_expedicion)
+
+
+
+# ============================================================
+# INTEGRACIÓN DE LA VICTORIA CON LAS RECOMPENSAS
+# ============================================================
+
+func test_resolver_y_confirmar_victoria_con_carta() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	var resultado := gestor.resolver_resultado_combate(
+		true, 50)
+
+	assert_int(resultado).is_equal(
+		GameManager.ResultadoEncuentro.VICTORIA)
+
+	assert_bool(
+		gestor.hay_recompensa_pendiente()
+	).is_true()
+
+	var opciones := gestor.obtener_opciones_recompensa()
+
+	assert_array(opciones).has_size(3)
+
+	if opciones.is_empty():
+		return
+
+	var carta := opciones[0]
+
+	var mazo_esperado := _obtener_rutas_mazo(
+		gestor.player_data.deck)
+
+	mazo_esperado.append(carta.resource_path)
+
+	assert_bool(
+		gestor.confirmar_resultado_encuentro(
+			resultado, carta)
+	).is_true()
+
+	# No confirmar nuevamente el mismo resultado.
+	assert_bool(
+		gestor.confirmar_resultado_encuentro(
+			resultado, carta)
+	).is_false()
+
+	assert_bool(gestor.cargar_partida()).is_true()
+
+	assert_array(
+		_obtener_rutas_mazo(gestor.player_data.deck)
+	).is_equal(mazo_esperado)
+
+
+func test_resolver_victoria_y_reintentar_guardado() -> void:
+	_iniciar_partida_completa()
+	_registrar_enemigo()
+
+	var resultado := gestor.resolver_resultado_combate(
+		true, 50)
+
+	assert_int(resultado).is_equal(
+		GameManager.ResultadoEncuentro.VICTORIA)
+
+	var opciones := gestor.obtener_opciones_recompensa()
+
+	assert_array(opciones).has_size(3)
+
+	if opciones.is_empty():
+		return
+
+	var carta := opciones[0]
+
+	var cantidad_original := gestor.player_data.deck.size()
+
+	gestor.fallar_guardado_expedicion = true
+
+	# La confirmación debe comunicar el fallo.
+	assert_bool(
+		gestor.confirmar_resultado_encuentro(
+			resultado, carta)
+	).is_false()
+
+	assert_bool(
+		gestor.hay_guardado_victoria_pendiente()
+	).is_true()
+
+	assert_int(
+		gestor.player_data.deck.size()
+	).is_equal(cantidad_original + 1)
+
+	# No permitir confirmar una recompensa nuevamente.
+	assert_bool(
+		gestor.confirmar_resultado_encuentro(resultado)
+	).is_false()
+
+	gestor.fallar_guardado_expedicion = false
+
+	# Reintentar exclusivamente el guardado.
+	assert_bool(
+		gestor.reintentar_guardado_victoria()
+	).is_true()
+
+	assert_bool(
+		gestor.hay_guardado_victoria_pendiente()
+	).is_false()
+
+	assert_vector(
+		gestor.posicion_jugador_encuentro
+	).is_equal(Vector2(50, 100))
+
+	assert_bool(gestor.cargar_partida()).is_true()
+
+	assert_int(
+		gestor.player_data.deck.size()
+	).is_equal(cantidad_original + 1)
+
+	assert_int(
+		gestor.estado_expedicion.cantidad_enemigos_derrotados(
+			"zona_prueba")
+	).is_equal(1)
