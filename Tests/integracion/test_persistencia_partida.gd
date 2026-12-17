@@ -1852,3 +1852,138 @@ func test_resolver_victoria_y_reintentar_guardado() -> void:
 		gestor.estado_expedicion.cantidad_enemigos_derrotados(
 			"zona_prueba")
 	).is_equal(1)
+
+
+
+# ============================================================
+# EVOLUCIÓN DEL MAZO ENTRE COMBATES
+# ============================================================
+
+func test_evolucion_mazo_entre_combates() -> void:
+	_iniciar_partida_completa()
+
+	# Registrar dos enemigos de la misma zona.
+	gestor.estado_expedicion.guardar_enemigos(
+		"zona_prueba",
+		[
+			{
+				"id": "lazaro_01",
+				"enemy_data": LAZARO,
+				"posicion": Vector2(100, 200),
+				"derrotado": false
+			},
+			{
+				"id": "lazaro_02",
+				"enemy_data": LAZARO,
+				"posicion": Vector2(300, 200),
+				"derrotado": false
+			}
+		])
+
+	var mazo_esperado := _obtener_rutas_mazo(
+		gestor.player_data.deck)
+
+	var run_id := gestor.player_data.run_id
+
+	var deck_manager: DeckManager = auto_free(
+		DeckManager.new())
+
+	assert_array(mazo_esperado).has_size(12)
+
+	# Resolver dos combates consecutivos.
+	for enemigo_id in ["lazaro_01", "lazaro_02"]:
+		gestor.preparar_encuentro(
+			LAZARO,
+			"zona_prueba",
+			enemigo_id,
+			Vector2(50, 100),
+			GameManager.TipoEncuentro.NORMAL)
+
+		# Inicializar el combate con el mazo actualizado.
+		deck_manager.iniciar_mazo(
+			gestor.player_data.deck)
+
+		var rutas_combate := _obtener_rutas_mazo(
+			deck_manager.mazo_robo)
+
+		var rutas_esperadas := mazo_esperado.duplicate()
+
+		# Comparar la composición sin depender del barajado.
+		rutas_combate.sort()
+		rutas_esperadas.sort()
+
+		assert_array(rutas_combate).is_equal(
+			rutas_esperadas)
+
+		assert_array(deck_manager.mano).is_empty()
+		assert_array(deck_manager.mazo_descarte).is_empty()
+
+		# Resolver la victoria.
+		var resultado := gestor.resolver_resultado_combate(
+			true, 50)
+
+		assert_int(resultado).is_equal(
+			GameManager.ResultadoEncuentro.VICTORIA)
+
+		var opciones := gestor.obtener_opciones_recompensa()
+
+		assert_array(opciones).has_size(3)
+
+		if opciones.is_empty():
+			return
+
+		var recompensa := opciones[0]
+
+		mazo_esperado.append(recompensa.resource_path)
+
+		# Incorporar la recompensa al mazo persistente.
+		assert_bool(
+			gestor.confirmar_resultado_encuentro(
+				resultado, recompensa)
+		).is_true()
+
+		assert_array(
+			_obtener_rutas_mazo(gestor.player_data.deck)
+		).is_equal(mazo_esperado)
+
+		# Simular la finalización del regreso al mapa.
+		gestor.limpiar_encuentro()
+
+	# Las dos recompensas deben haberse acumulado.
+	assert_array(
+		gestor.player_data.deck
+	).has_size(14)
+
+	assert_int(
+		gestor.estado_expedicion.cantidad_enemigos_derrotados(
+			"zona_prueba")
+	).is_equal(2)
+
+	# Recuperar la partida desde los archivos de guardado.
+	assert_bool(gestor.cargar_partida()).is_true()
+
+	assert_str(
+		gestor.player_data.run_id
+	).is_equal(run_id)
+
+	assert_array(
+		_obtener_rutas_mazo(gestor.player_data.deck)
+	).is_equal(mazo_esperado)
+
+	# Verificar el mazo disponible para el siguiente combate.
+	deck_manager.iniciar_mazo(
+		gestor.player_data.deck)
+
+	var mazo_final := _obtener_rutas_mazo(
+		deck_manager.mazo_robo)
+
+	mazo_final.sort()
+	mazo_esperado.sort()
+
+	assert_array(mazo_final).has_size(14)
+	assert_array(mazo_final).is_equal(mazo_esperado)
+
+	assert_int(
+		gestor.estado_expedicion.cantidad_enemigos_derrotados(
+			"zona_prueba")
+	).is_equal(2)
