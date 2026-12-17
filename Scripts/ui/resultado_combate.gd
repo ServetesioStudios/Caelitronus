@@ -43,8 +43,8 @@ func actualizar_mensaje() -> void:
 		resultado != GameManager.ResultadoEncuentro.VICTORIA)
 
 	# Recuperar la posición original del mensaje.
-	label_mensaje.offset_top = 140.0
-	label_mensaje.offset_bottom = 240.0
+	label_mensaje.offset_top = -220.0
+	label_mensaje.offset_bottom = -120.0
 
 	match resultado:
 		GameManager.ResultadoEncuentro.DERROTA:
@@ -75,8 +75,8 @@ func mostrar_recompensas(
 		return
 
 	# Dejar espacio para las cartas y sus descripciones.
-	label_mensaje.offset_top = 45.0
-	label_mensaje.offset_bottom = 145.0
+	label_mensaje.offset_top = -315.0
+	label_mensaje.offset_bottom = -215.0
 
 	if error_confirmacion:
 		label_mensaje.text = "No se pudo confirmar"
@@ -138,8 +138,8 @@ func _on_btn_accion_pressed() -> void:
 func mostrar_error_confirmacion() -> void:
 	panel_recompensas.hide()
 
-	label_mensaje.offset_top = 140.0
-	label_mensaje.offset_bottom = 240.0
+	label_mensaje.offset_top = -220.0
+	label_mensaje.offset_bottom = -120.0
 
 	label_mensaje.text = "No se pudo confirmar"
 	label_accion.text = "Reintentar"
@@ -148,7 +148,6 @@ func mostrar_error_confirmacion() -> void:
 
 	btn_accion.show()
 	btn_accion.disabled = false
-
 
 func _ajustar_tamano_boton() -> void:
 	var margen_horizontal: float = 25.0

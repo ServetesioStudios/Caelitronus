@@ -226,8 +226,8 @@ func crear_enemigo_combate() -> Enemy:
 
 	nuevo_enemigo.configurar(datos)
 
-	$CanvasLayer.add_child(nuevo_enemigo)
-	nuevo_enemigo.position = Vector2(965, 100)
+	$CanvasLayer/AnclaEnemigo.add_child(nuevo_enemigo)
+	nuevo_enemigo.position = Vector2.ZERO
 
 	return nuevo_enemigo
 
